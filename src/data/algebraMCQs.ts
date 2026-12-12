@@ -4,6 +4,7 @@ import { complexExtraMCQs } from './complexMCQs';
 import { matricesExtraMCQs } from './matricesMCQs';
 import { setsExtraMCQs } from './setsMCQs';
 import { binomialExtraMCQs } from './binomialMCQs';
+import { apGpExtraMock1MCQs } from './apGpMocks1to5';
 
 export const quadraticEquationsMCQs: MCQ[] = [
   {
@@ -79,7 +80,8 @@ export const apGpMCQs: MCQ[] = [
     options: ['$\\sqrt{n+1} - 1$', '$\\sqrt{n} - 1$', '$\\sqrt{n+1} + 1$', '$\\sqrt{n}$'],
     correctAnswer: 0,
     explanation: 'প্রতিটি পদকে করণী নিরসন (Rationalize) করলে: $\\frac{\\sqrt{r+1} - \\sqrt{r}}{(r+1) - r} = \\sqrt{r+1} - \\sqrt{r}$। যোগ করলে: $(\\sqrt{2}-\\sqrt{1}) + (\\sqrt{3}-\\sqrt{2}) + \\dots + (\\sqrt{n+1}-\\sqrt{n}) = \\sqrt{n+1} - 1$।'
-  }
+  },
+  ...apGpExtraMock1MCQs
 ];
 
 export const logarithmsMCQs: MCQ[] = [

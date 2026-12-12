@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, HelpCircle } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 
 const faqs = [
   {
@@ -36,13 +36,10 @@ export const FAQ: React.FC = () => {
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-brand-gold/30 to-transparent"></div>
       
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full academic-badge mb-4">
-            <HelpCircle size={14} className="text-brand-gold" />
-            <span className="text-xs font-serif-royal font-bold uppercase tracking-[0.2em] text-brand-goldLight">
-              Clarity & Admissions
-            </span>
-          </div>
+        <div className="text-center mb-14">
+          <p className="text-xs font-semibold tracking-[0.2em] uppercase text-brand-gold mb-3">
+            Clarity &amp; Admissions
+          </p>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif-royal font-bold text-white mb-4">
             Frequently Asked <span className="text-transparent bg-clip-text bg-accent-gradient">Inquiries</span>
           </h2>
@@ -55,16 +52,16 @@ export const FAQ: React.FC = () => {
           {faqs.map((faq, index) => {
             const isOpen = openIndex === index;
             return (
-              <div 
+              <div
                 key={index}
-                className={`border rounded-2xl overflow-hidden transition-all duration-300 ${
-                  isOpen 
-                    ? 'bg-dark-950/90 border-brand-gold/50 shadow-[0_10px_35px_rgba(212,175,55,0.18)]' 
+                className={`border rounded-2xl overflow-hidden transition-colors duration-200 ${
+                  isOpen
+                    ? 'bg-dark-950/90 border-brand-gold/50 shadow-[0_10px_30px_rgba(212,175,55,0.12)]'
                     : 'bg-dark-950/50 border-white/10 hover:border-brand-gold/30 hover:bg-dark-950/80'
                 }`}
               >
                 <button
-                  className="w-full px-6 py-5 flex items-center justify-between text-left group"
+                  className="w-full px-6 py-5 flex items-center justify-between text-left group cursor-pointer gap-4"
                   onClick={() => setOpenIndex(isOpen ? null : index)}
                   aria-expanded={isOpen}
                 >

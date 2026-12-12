@@ -38,6 +38,19 @@ import {
   matricesMCQs, 
   setsMCQs 
 } from '../data/algebraMCQs';
+import {
+  apGpMock2MCQs,
+  apGpMock3MCQs,
+  apGpMock4MCQs,
+  apGpMock5MCQs
+} from '../data/apGpMocks1to5';
+import {
+  apGpMock6MCQs,
+  apGpMock7MCQs,
+  apGpMock8MCQs,
+  apGpMock9MCQs,
+  apGpMock10MCQs
+} from '../data/apGpMocks6to10';
 import { limitsMCQs } from '../data/limitsMCQs';
 import { continuityMCQs } from '../data/continuityMCQs';
 import { differentialEqMCQs } from '../data/differentialEqMCQs';
@@ -103,7 +116,21 @@ const wbjeeSyllabus: Unit[] = [
     title: 'বীজগণিত (Algebra)',
     chapters: [
       { id: 'alg-1', title: 'দ্বিঘাত সমীকরণ (Quadratic Equations)', mocks: generateMocks('alg-1', quadraticEquationsMCQs) },
-      { id: 'alg-2', title: 'সমান্তর ও গুণোত্তর প্রগতি (AP & GP)', mocks: generateMocks('alg-2', apGpMCQs) },
+      {
+        id: 'alg-2',
+        title: 'সমান্তর ও গুণোত্তর প্রগতি (AP & GP)',
+        mocks: generateMocks('alg-2', apGpMCQs, {
+          2: apGpMock2MCQs,
+          3: apGpMock3MCQs,
+          4: apGpMock4MCQs,
+          5: apGpMock5MCQs,
+          6: apGpMock6MCQs,
+          7: apGpMock7MCQs,
+          8: apGpMock8MCQs,
+          9: apGpMock9MCQs,
+          10: apGpMock10MCQs
+        })
+      },
       { id: 'alg-3', title: 'লগারিদম (Logarithms)', mocks: generateMocks('alg-3', logarithmsMCQs) },
       { id: 'alg-4', title: 'জটিল রাশি (Complex Numbers)', mocks: generateMocks('alg-4', complexNumbersMCQs) },
       { id: 'alg-5', title: 'বিন্যাস ও সমবায় (Permutations & Combinations)', mocks: generateMocks('alg-5', permutationsMCQs) },

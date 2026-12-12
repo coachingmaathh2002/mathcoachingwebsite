@@ -171,37 +171,31 @@ export const HeroCarousel: React.FC = () => {
   const activeBanner = CUSTOM_BANNERS[currentSlide];
 
   return (
-    <section 
-      id="hero-banners-section" 
+    <section
+      id="hero-banners-section"
       aria-label="Academy Banner Presentation"
-      className="w-full pt-[96px] sm:pt-[106px] md:pt-[116px] pb-6 z-30 relative bg-gradient-to-b from-dark-950 via-[#070b13] to-dark-950"
+      className="w-full pt-[88px] sm:pt-[96px] pb-4 z-30 relative bg-gradient-to-b from-dark-950 via-[#070b13] to-dark-950"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      <div className="relative w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Top Header Label & Controls */}
         <div className="flex items-center justify-between mb-2.5 px-1">
-          <div className="flex items-center gap-2">
-            <span className="flex h-2 w-2 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-gold opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-gold"></span>
-            </span>
-            <span className="text-[11px] font-serif-royal font-bold uppercase tracking-[0.2em] text-brand-goldLight">
-              Raj Sir Math Academy • Featured Highlights
-            </span>
+          <div className="text-xs font-serif-royal font-semibold tracking-[0.16em] uppercase text-brand-goldLight">
+            Featured Highlights
           </div>
 
-          <div className="flex items-center gap-2.5 text-xs text-slate-400">
+          <div className="flex items-center gap-3 text-xs text-slate-400">
             <button
               onClick={() => setIsPaused(!isPaused)}
               title={isPaused ? "Resume auto-rotation" : "Pause auto-rotation"}
-              className="p-1 rounded hover:bg-white/5 text-slate-400 hover:text-brand-gold transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-white/5 text-slate-400 hover:text-brand-gold transition-colors cursor-pointer"
               aria-label={isPaused ? "Play slide rotation" : "Pause slide rotation"}
             >
-              {isPaused ? <Play size={13} className="text-brand-gold" /> : <Pause size={13} />}
+              {isPaused ? <Play size={14} className="text-brand-gold" /> : <Pause size={14} />}
             </button>
-            <div className="flex items-center gap-1 font-serif-royal text-xs">
+            <div className="flex items-center gap-1 font-mono tabular-nums text-xs">
               <span className="font-bold text-brand-gold">{activeBanner.tabNumber}</span>
               <span className="text-slate-600">/</span>
               <span className="text-slate-400">0{CUSTOM_BANNERS.length}</span>
@@ -209,41 +203,40 @@ export const HeroCarousel: React.FC = () => {
           </div>
         </div>
 
-        {/* Main Banner Presentation Frame - True 2.2:1 Aspect Ratio (1860x846) Matching User Images */}
-        <div 
-          className="relative w-full rounded-xl sm:rounded-2xl md:rounded-3xl border border-brand-gold/30 shadow-[0_20px_60px_rgba(0,0,0,0.9)] bg-dark-950 overflow-hidden touch-pan-y group/carousel"
+        {/* Main Banner Presentation Frame */}
+        <div
+          className="relative w-full rounded-xl sm:rounded-2xl border border-brand-gold/25 shadow-[0_20px_50px_rgba(0,0,0,0.75)] bg-dark-950 overflow-hidden touch-pan-y group/carousel"
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
         >
           {/* Banner Slides Carousel */}
-          <div 
+          <div
             className="flex transition-transform duration-500 ease-out"
             style={{ transform: `translateX(-${currentSlide * 100}%)` }}
           >
             {CUSTOM_BANNERS.map((banner, index) => (
-              <div 
+              <div
                 key={banner.id}
                 onClick={() => handleBannerClick(banner)}
                 className="w-full flex-shrink-0 relative cursor-pointer bg-[#050811] aspect-[1860/846] flex items-center justify-center overflow-hidden select-none"
                 title={`Click to explore ${banner.title}`}
               >
-                {/* 100% Uncropped, High-Fidelity Banner Image with Picture & Multi-tier Fallback */}
                 <picture className="w-full h-full flex items-center justify-center">
                   <source srcSet={banner.webpSrc} type="image/webp" />
                   <source srcSet={banner.fallbackWebp} type="image/webp" />
-                  <img 
-                    src={banner.fallbackJpg} 
-                    alt={banner.title} 
+                  <img
+                    src={banner.fallbackJpg}
+                    alt={banner.title}
                     loading={index === 0 ? 'eager' : 'lazy'}
                     decoding="async"
+                    referrerPolicy="no-referrer"
                     onError={(e) => handleImageError(e, banner)}
-                    className="w-full h-full object-contain md:object-cover block transition-transform duration-500 group-hover/carousel:scale-[1.008]" 
+                    className="w-full h-full object-contain md:object-cover block transition-transform duration-500 group-hover/carousel:scale-[1.008]"
                   />
                 </picture>
 
-                {/* Subtle Hover Action Pill (applies on hover without covering static artwork) */}
-                <div className="absolute top-3 right-3 opacity-0 group-hover/carousel:opacity-100 transition-opacity duration-300 pointer-events-none hidden sm:flex items-center gap-1.5 bg-dark-950/90 backdrop-blur-md border border-brand-gold/50 px-3 py-1.5 rounded-full text-brand-gold text-xs font-serif-royal font-semibold shadow-lg">
+                <div className="absolute top-3 right-3 opacity-0 group-hover/carousel:opacity-100 transition-opacity duration-200 pointer-events-none hidden sm:flex items-center gap-1.5 bg-dark-950/90 backdrop-blur-md border border-brand-gold/40 px-3 py-1.5 rounded-lg text-brand-gold text-xs font-semibold shadow-lg">
                   <span>Explore Now</span>
                   <ExternalLink size={12} />
                 </div>
@@ -251,50 +244,68 @@ export const HeroCarousel: React.FC = () => {
             ))}
           </div>
 
-          {/* Navigation Arrows (Subtle, sleek, non-intrusive) */}
-          <button 
+          {/* Navigation Arrows */}
+          <button
             id="btn-carousel-prev"
             onClick={(e) => { e.stopPropagation(); prevSlide(); }}
             aria-label="Previous Slide"
-            className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 md:w-11 md:h-11 bg-dark-950/75 hover:bg-dark-900 text-brand-gold hover:text-white rounded-full items-center justify-center backdrop-blur-md transition-all z-20 hover:scale-110 shadow-xl border border-brand-gold/40 active:scale-95 cursor-pointer opacity-85 hover:opacity-100"
+            className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-dark-950/80 hover:bg-dark-900 text-brand-gold hover:text-white rounded-full items-center justify-center backdrop-blur-md transition-all z-20 hover:scale-105 shadow-xl border border-brand-gold/40 cursor-pointer"
           >
-            <ChevronLeft size={22} />
+            <ChevronLeft size={20} />
           </button>
-          
-          <button 
+
+          <button
             id="btn-carousel-next"
             onClick={(e) => { e.stopPropagation(); nextSlide(); }}
             aria-label="Next Slide"
-            className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 md:w-11 md:h-11 bg-dark-950/75 hover:bg-dark-900 text-brand-gold hover:text-white rounded-full items-center justify-center backdrop-blur-md transition-all z-20 hover:scale-110 shadow-xl border border-brand-gold/40 active:scale-95 cursor-pointer opacity-85 hover:opacity-100"
+            className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-dark-950/80 hover:bg-dark-900 text-brand-gold hover:text-white rounded-full items-center justify-center backdrop-blur-md transition-all z-20 hover:scale-105 shadow-xl border border-brand-gold/40 cursor-pointer"
           >
-            <ChevronRight size={22} />
+            <ChevronRight size={20} />
           </button>
-
-          {/* Top Edge Gold Hairline */}
-          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-brand-gold/60 to-transparent pointer-events-none" />
 
           {/* Bottom Progress Bar */}
           <div className="absolute bottom-0 left-0 right-0 h-1 bg-dark-900/80 z-20">
-            <div 
+            <div
               className="h-full bg-gradient-to-r from-brand-gold via-yellow-300 to-brand-gold transition-all duration-500"
               style={{ width: `${((currentSlide + 1) / CUSTOM_BANNERS.length) * 100}%` }}
             />
           </div>
         </div>
 
-        {/* Active Banner Caption & Direct Link */}
-        <div className="mt-3 flex items-center justify-between px-1 text-slate-300">
-          <p className="text-xs sm:text-sm font-medium truncate max-w-xl flex items-center gap-2">
-            <span className="text-brand-gold font-bold font-serif-royal">{activeBanner.tabLabel}:</span>
+        {/* Slide Selector Strip & Active Caption */}
+        <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+          <p className="text-xs sm:text-sm font-medium truncate max-w-xl flex items-center gap-2 text-slate-300">
+            <span className="text-brand-gold font-semibold shrink-0">{activeBanner.tabLabel}</span>
+            <span aria-hidden="true" className="text-slate-600">·</span>
             <span className="text-slate-300 truncate">{activeBanner.title}</span>
           </p>
-          <button
-            onClick={() => handleBannerClick(activeBanner)}
-            className="text-xs font-serif-royal text-brand-gold hover:text-brand-goldLight underline decoration-brand-gold/50 flex items-center gap-1 cursor-pointer whitespace-nowrap ml-2 font-semibold"
-          >
-            <span>Explore Program</span>
-            <ChevronRight size={13} />
-          </button>
+
+          <div className="flex items-center justify-between sm:justify-end gap-4">
+            <div className="flex items-center gap-1.5" role="tablist" aria-label="Select banner slide">
+              {CUSTOM_BANNERS.map((banner, idx) => (
+                <button
+                  key={banner.id}
+                  role="tab"
+                  aria-selected={currentSlide === idx}
+                  aria-label={`Slide ${banner.tabNumber}: ${banner.tabLabel}`}
+                  onClick={() => setCurrentSlide(idx)}
+                  className={`h-1.5 rounded-full transition-all duration-200 cursor-pointer ${
+                    currentSlide === idx
+                      ? 'w-6 bg-brand-gold'
+                      : 'w-2 bg-slate-700 hover:bg-slate-500'
+                  }`}
+                />
+              ))}
+            </div>
+
+            <button
+              onClick={() => handleBannerClick(activeBanner)}
+              className="text-xs font-semibold text-brand-gold hover:text-brand-goldLight underline underline-offset-4 decoration-brand-gold/40 flex items-center gap-1 cursor-pointer whitespace-nowrap"
+            >
+              <span>Explore Program</span>
+              <ChevronRight size={13} />
+            </button>
+          </div>
         </div>
 
       </div>

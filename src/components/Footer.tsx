@@ -102,34 +102,33 @@ export const Footer: React.FC = () => {
             </h4>
             <ul className="space-y-2.5 text-xs">
               <li>
-                <button onClick={() => handleNav('/')} className="hover:text-brand-gold hover:translate-x-1 transition-all">
+                <button onClick={() => handleNav('/')} className="hover:text-brand-gold hover:translate-x-1 transition-all cursor-pointer">
                   Home Portal
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('/', '#courses')} className="hover:text-brand-gold hover:translate-x-1 transition-all">
+                <button onClick={() => handleNav('/', '#courses')} className="hover:text-brand-gold hover:translate-x-1 transition-all cursor-pointer">
                   Course Catalog
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('/tests')} className="hover:text-brand-gold hover:translate-x-1 transition-all flex items-center gap-1.5">
-                  <span>Mock Exam Suite</span>
-                  <span className="text-[9px] px-1 bg-brand-gold/20 text-brand-gold rounded border border-brand-gold/30">Free</span>
+                <button onClick={() => handleNav('/tests')} className="hover:text-brand-gold hover:translate-x-1 transition-all cursor-pointer">
+                  Mock Exam Suite
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('/assignments')} className="hover:text-brand-gold hover:translate-x-1 transition-all">
+                <button onClick={() => handleNav('/assignments')} className="hover:text-brand-gold hover:translate-x-1 transition-all cursor-pointer">
                   Assignment Vault
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('/study-material')} className="hover:text-brand-gold hover:translate-x-1 transition-all">
-                  Notes & Formulas
+                <button onClick={() => handleNav('/study-materials')} className="hover:text-brand-gold hover:translate-x-1 transition-all cursor-pointer">
+                  Notes &amp; Formulas
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('/notices')} className="hover:text-brand-gold hover:translate-x-1 transition-all">
-                  Notice Board
+                <button onClick={() => handleNav('/', '#faq')} className="hover:text-brand-gold hover:translate-x-1 transition-all cursor-pointer">
+                  Admissions FAQ
                 </button>
               </li>
             </ul>

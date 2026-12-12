@@ -4,7 +4,6 @@ import { Course } from '../types';
 import { CoursePosterCard } from './CoursePosterCard';
 import { CourseModal } from './CourseModal';
 import { 
-  Zap, 
   ChevronLeft, 
   ChevronRight, 
   Sparkles, 
@@ -80,57 +79,56 @@ export const CourseGrid: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 text-brand-gold font-bold text-xs tracking-widest uppercase mb-3 px-3 py-1 rounded-full bg-brand-gold/10 border border-brand-gold/20">
-              <Zap size={14} />
-              <span>Poster Course Catalog</span>
-            </div>
+            <p className="text-xs font-semibold tracking-[0.18em] uppercase text-brand-gold mb-2.5">
+              Course Catalog
+            </p>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-white tracking-tight">
-              Explore Our <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-gold via-yellow-300 to-amber-500">Elite Programs</span>
+              Explore Our <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-gold via-yellow-300 to-amber-500">Academic Programs</span>
             </h2>
             <p className="text-sm sm:text-base text-slate-400 max-w-xl font-light mt-3 leading-relaxed">
-              Browse our interactive poster collection. From Madhyamik & HS board exams to WBJEE & University Honours.
+              Structured coaching for Madhyamik, HS Semester Boards, WBJEE Entrance, and University Honours.
             </p>
           </div>
 
           {/* View Mode Switcher */}
-          <div className="flex items-center gap-2 bg-dark-900 p-1.5 rounded-2xl border border-white/10 self-start md:self-auto shadow-inner">
+          <div className="flex items-center gap-1 bg-dark-900 p-1 rounded-xl border border-white/10 self-start md:self-auto">
             <button
               onClick={() => setViewMode('carousel')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                viewMode === 'carousel' 
-                  ? 'bg-brand-gold text-dark-950 shadow-md' 
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                viewMode === 'carousel'
+                  ? 'bg-brand-gold text-dark-950'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              <Rows size={16} />
+              <Rows size={15} />
               <span className="hidden sm:inline">Poster Scroll</span>
             </button>
             <button
               onClick={() => setViewMode('grid')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                viewMode === 'grid' 
-                  ? 'bg-brand-gold text-dark-950 shadow-md' 
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                viewMode === 'grid'
+                  ? 'bg-brand-gold text-dark-950'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              <LayoutGrid size={16} />
+              <LayoutGrid size={15} />
               <span className="hidden sm:inline">Grid View</span>
             </button>
           </div>
         </div>
 
-        {/* Category Filter Pills */}
-        <div className="flex items-center gap-2.5 overflow-x-auto pb-4 mb-10 no-scrollbar snap-x">
+        {/* Category Filter Tabs */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-10 no-scrollbar snap-x">
           {categories.map((cat) => (
             <button
               key={cat.id}
               onClick={() => setSelectedCategory(cat.id)}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold whitespace-nowrap transition-all duration-300 snap-start border ${
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors duration-200 snap-start border cursor-pointer shrink-0 ${
                 selectedCategory === cat.id
-                  ? 'bg-gradient-to-r from-brand-gold via-yellow-500 to-amber-500 text-dark-950 border-brand-gold shadow-[0_0_20px_rgba(212,175,55,0.35)] scale-105'
-                  : 'bg-dark-900/80 text-slate-300 border-white/10 hover:border-brand-gold/40 hover:text-white hover:bg-dark-900'
+                  ? 'bg-brand-gold text-dark-950 border-brand-gold'
+                  : 'bg-dark-900/80 text-slate-300 border-white/10 hover:border-brand-gold/40 hover:text-white'
               }`}
             >
               {cat.icon}
@@ -143,19 +141,19 @@ export const CourseGrid: React.FC = () => {
         {/* VIEW MODE 1: HORIZONTAL POSTER CAROUSEL (DEFAULT)          */}
         {/* ========================================================= */}
         {viewMode === 'carousel' ? (
-          <div className="space-y-16">
-            
-            {/* Row 1: Featured & High Success Programs (Only when "All" or "Featured" is selected) */}
+          <div className="space-y-14">
+
+            {/* Row 1: Featured Programs */}
             {(selectedCategory === 'All' || selectedCategory === 'Featured') && (
               <div>
-                <div className="flex items-center justify-between mb-6">
-                  <div className="flex items-center gap-2">
-                    <Sparkles size={20} className="text-brand-gold" />
+                <div className="flex items-center justify-between mb-5">
+                  <div className="flex items-center gap-2.5">
+                    <Sparkles size={18} className="text-brand-gold" />
                     <h3 className="text-xl font-display font-bold text-white">
-                      Featured & Top Rated Courses
+                      Featured &amp; Top Rated Courses
                     </h3>
-                    <span className="text-xs text-brand-gold font-medium px-2.5 py-0.5 rounded-full bg-brand-gold/10 border border-brand-gold/20">
-                      High Impact
+                    <span className="hidden sm:inline text-xs text-brand-gold/80 font-medium">
+                      · High Impact
                     </span>
                   </div>
 

@@ -11,27 +11,30 @@ import {
   Clock,
   X,
   Sparkles,
-  Filter,
   Folder,
   FolderOpen,
   Download,
   ChevronDown,
   LayoutGrid,
-  ListTree
+  ListTree,
+  Printer,
+  MessageCircle,
+  Award,
+  CheckCircle2,
+  Copy,
+  Check
 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
-import jsPDF from 'jspdf';
 import { CONTACT_INFO } from '../constants';
 import { MathPlot } from './MathPlot';
-
 import { useNavigate } from 'react-router-dom';
+import { exportStudyMaterialPDF } from '../utils/studyMaterialPdfExport';
 
 // ── Types ───────────────────────────────────────────────────────────────────────
-
-// Removed StudyMaterialsProps
 
 type MaterialType = 'article' | 'guide' | 'notes';
 type FilterType = 'all' | MaterialType;
@@ -45,350 +48,106 @@ interface Material {
   topic: string;
   isPremium: boolean;
   readTime: string;
-  content: string;
+  content?: string;
   date?: string;
+  badge?: string;
 }
 
-// ── Content Data ────────────────────────────────────────────────────────────────
+// ── Markdown Content Modules ──────────────────────────────────────────────────
 
 const sampleContent = `
 ## Introduction
 
-Mathematics is the language of the universe. In this guide, we will explore some of the most fundamental concepts that form the basis of advanced mathematics.
+Mathematics is the language of the universe. In this guide, we explore core conceptual foundations, step-by-step analytical methods, and problem-solving techniques.
 
 ### Key Concepts
 
-1. **Variables and Constants**: Understanding the difference between what changes and what remains the same.
-2. **Equations**: The balance of mathematical statements.
-3. **Functions**: The relationship between inputs and outputs.
+1. **Variables and Constants**: Distinguishing dynamically evolving parameters from structural invariants.
+2. **Equations & Systems**: Equilibrium conditions and solvability criteria.
+3. **Functions & Mappings**: Well-defined correspondences between input domains and output ranges.
 
-### Important Formulas
-
-Here are some essential formulas you should memorize:
+### Core Formulas
 
 *   **Quadratic Formula**: $x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$
-*   **Pythagorean Theorem**: $a^2 + b^2 = c^2$
-*   **Area of a Circle**: $A = \\pi r^2$
+*   **Pythagorean Identity**: $\\sin^2 \\theta + \\cos^2 \\theta = 1$
+*   **Euler's Relation**: $e^{i\\theta} = \\cos \\theta + i\\sin \\theta$
 
 > "Pure mathematics is, in its way, the poetry of logical ideas." — Albert Einstein
-
-### Practice Problems
-
-Try solving these problems to test your understanding:
-
-*   Solve for x: $2x + 5 = 15$
-*   Find the area of a circle with a radius of 4 units.
-*   Calculate the hypotenuse of a right triangle with sides 3 and 4.
-
-Remember, consistent practice is the key to mastering mathematics. Do not rush through the concepts; take your time to understand the underlying principles.
 `;
 
-const setTheoryBengaliContent = `
-## সেট তত্ত্ব (Set Theory) - এক নজরে
+// ── WB Board Class 12 (Third Semester) Content ──────────────────────────────────
 
-গণিতের অন্যতম গুরুত্বপূর্ণ একটি শাখা হলো সেট তত্ত্ব। এই নোটে আমরা সেটের প্রাথমিক ধারণা, প্রকারভেদ এবং বিভিন্ন প্রক্রিয়া সম্পর্কে জানব।
+const wb12Sem3FormulaVaultContent = `
+# 📜 উচ্চ মাধ্যমিক ৩য় সেমিস্টার: সমগ্র ফর্মুলা ভল্ট ও রিভিশন শিট
+### WBCHSE Class 12 (Third Semester) - Complete Formula Vault
 
-### ১. সেট (Set) কী?
+পরীক্ষার আগের দিন সম্পূর্ণ রিভিশনের জন্য তৈরি বিশেষ ফর্মুলা সংকলন।
 
-বাস্তব বা চিন্তা জগতের সুনির্দিষ্ট, সুসংজ্ঞায়িত এবং পরস্পর ভিন্ন বস্তুর সমাবেশ বা সংগ্রহকে **সেট** বলে।
-যেমন: প্রথম ৫টি স্বাভাবিক সংখ্যার সেট, $A = \\{1, 2, 3, 4, 5\\}$
+---
 
-### ২. সেটের প্রকাশ (Representation of Sets)
+## ১. সম্বন্ধ ও চিত্রণ (Relations & Functions)
 
-সেটকে প্রধানত দুটি পদ্ধতিতে প্রকাশ করা হয়:
-*   **তালিকা পদ্ধতি (Roster Method)**: এই পদ্ধতিতে সেটের সকল উপাদান সুনির্দিষ্টভাবে উল্লেখ করে দ্বিতীয় বন্ধনী $\\{\\}$ এর মধ্যে আবদ্ধ করা হয়। যেমন: $A = \\{a, e, i, o, u\\}$
-*   **সেট গঠন পদ্ধতি (Set-Builder Method)**: এই পদ্ধতিতে সেটের উপাদানগুলো সুনির্দিষ্টভাবে উল্লেখ না করে উপাদান নির্ধারণের জন্য সাধারণ ধর্মের উল্লেখ থাকে। যেমন: $A = \\{x : x \\text{ স্বাভাবিক সংখ্যা এবং } x < 6\\}$
+*   **সমতুল্যতা সম্বন্ধ (Equivalence Relation):**
+    *   **স্বসম (Reflexive):** $\\forall a \\in A, (a, a) \\in R$
+    *   **প্রতিসম (Symmetric):** $(a, b) \\in R \\implies (b, a) \\in R$
+    *   **সংক্রমণ (Transitive):** $(a, b) \\in R \\text{ and } (b, c) \\in R \\implies (a, c) \\in R$
+*   **চিত্রণের প্রকারভেদ (Mappings):**
+    *   **একৈক (Injective):** $f(x_1) = f(x_2) \\implies x_1 = x_2$
+    *   **উপরিচিত্রণ (Surjective):** $\\text{Range}(f) = \\text{Co-domain}(B)$
+    *   **দ্বৈকৈক (Bijective):** একৈক + উপরিচিত্রণ (কেবলমাত্র এই ক্ষেত্রেই বিপরীত অপেক্ষক $f^{-1}$ বিদ্যমান)।
+*   **বিপরীত বৃত্তীয় অপেক্ষকসমূহ (Inverse Trigonometric Functions):**
+    *   $\\sin^{-1} x + \\cos^{-1} x = \\frac{\\pi}{2}, \\quad x \\in [-1, 1]$
+    *   $\\tan^{-1} x + \\cot^{-1} x = \\frac{\\pi}{2}, \\quad x \\in \\mathbb{R}$
+    *   $\\sec^{-1} x + \\text{cosec}^{-1} x = \\frac{\\pi}{2}, \\quad |x| \\ge 1$
+    *   $\\tan^{-1} x + \\tan^{-1} y = \\tan^{-1}\\left(\\frac{x+y}{1-xy}\\right), \\quad (xy < 1)$
+    *   $2\\tan^{-1} x = \\sin^{-1}\\left(\\frac{2x}{1+x^2}\\right) = \\cos^{-1}\\left(\\frac{1-x^2}{1+x^2}\\right) = \\tan^{-1}\\left(\\frac{2x}{1-x^2}\\right)$
 
-### ৩. সেটের প্রকারভেদ (Types of Sets)
+---
 
-*   **সসীম সেট (Finite Set)**: যে সেটের উপাদান সংখ্যা গণনা করে নির্ধারণ করা যায়। যেমন: $A = \\{1, 2, 3, 4\\}$
-*   **অসীম সেট (Infinite Set)**: যে সেটের উপাদান সংখ্যা গণনা করে শেষ করা যায় না। যেমন: স্বাভাবিক সংখ্যার সেট $N = \\{1, 2, 3, 4, \\dots\\}$
-*   **ফাঁকা সেট (Empty/Null Set)**: যে সেটে কোনো উপাদান নেই। একে $\\emptyset$ বা $\\{\\}$ দ্বারা প্রকাশ করা হয়।
-*   **সার্বিক সেট (Universal Set)**: আলোচনাধীন সকল সেট যে নির্দিষ্ট সেটের উপসেট, তাকে সার্বিক সেট $U$ বলে।
-*   **উপসেট (Subset)**: $A$ সেটের প্রতিটি উপাদান যদি $B$ সেটেরও উপাদান হয়, তবে $A$ কে $B$ এর উপসেট বলে। প্রকাশ: $A \\subseteq B$
-*   **প্রকৃত উপসেট (Proper Subset)**: $A \\subset B$ (অর্থাৎ $B$ তে অন্তত একটি উপাদান বেশি আছে)।
+## ২. ম্যাট্রিক্স ও নির্ণায়ক (Matrices & Determinants)
 
-### ৪. সেটের প্রক্রিয়া (Set Operations)
+*   **ম্যাট্রিক্সের গুণন ও পরিবর্ত (Transpose):**
+    *   $(AB)^T = B^T A^T$ (Reversal Law)
+    *   প্রতিসম ম্যাট্রিক্স: $A^T = A$
+    *   বিপ্রতিসম ম্যাট্রিক্স: $A^T = -A$ (মুখ্য কর্ণের সকল উপাদান শূন্য)।
+*   **নির্ণায়কের ধর্মাবলী (Determinant Properties):**
+    *   $|AB| = |A| \\cdot |B|$
+    *   $|kA| = k^n |A|$ (যেখানে $n$ হল বর্গ ম্যাট্রিক্সের ক্রম/order)।
+    *   $|A^T| = |A|$
+*   **অ্যাডজয়েন্ট ও বিপরীত ম্যাট্রিক্স (Adjoint & Inverse):**
+    *   $A \\cdot (\\text{adj } A) = (\\text{adj } A) \\cdot A = |A| I_n$
+    *   $|\\text{adj } A| = |A|^{n-1}$
+    *   বিপরীত ম্যাট্রিক্স: $A^{-1} = \\frac{\\text{adj } A}{|A|} \\quad (|A| \\neq 0)$
+*   **ম্যাট্রিক্স পদ্ধতিতে সমীকরণ জোট সমাধান:**
+    $$AX = B \\implies X = A^{-1} B$$
 
-*   **সংযোগ সেট (Union of Sets)**: $A \\cup B = \\{x : x \\in A \\text{ অথবা } x \\in B\\}$
-*   **ছেদ সেট (Intersection of Sets)**: $A \\cap B = \\{x : x \\in A \\text{ এবং } x \\in B\\}$
-*   **সেটের অন্তর (Difference of Sets)**: $A - B$ বা $A \\setminus B = \\{x : x \\in A \\text{ এবং } x \\notin B\\}$
-*   **পূরক সেট (Complement of a Set)**: $A' = U - A$
+---
 
-### ৫. গুরুত্বপূর্ণ সূত্র (Important Formulas)
+## ৩. কলনবিদ্যা (Calculus - Continuity & 2nd Order Derivative)
 
-সেটের উপাদান সংখ্যা (Cardinality) সম্পর্কিত কিছু গুরুত্বপূর্ণ সূত্র:
+*   **সন্ততা (Continuity):**
+    $$\\lim_{x \\to a^-} f(x) = \\lim_{x \\to a^+} f(x) = f(a)$$
+*   **অবকলনযোগ্যতা (Differentiability):**
+    $$Lf'(a) = Rf'(a) \\implies \\lim_{h \\to 0^-} \\frac{f(a+h)-f(a)}{h} = \\lim_{h \\to 0^+} \\frac{f(a+h)-f(a)}{h}$$
+*   **প্রাচলিক সমীকরণ (Parametric Differentiation):**
+    $$\\frac{dy}{dx} = \\frac{dy/dt}{dx/dt}, \\quad \\frac{d^2y}{dx^2} = \\frac{d}{dt}\\left(\\frac{dy}{dx}\\right) \\cdot \\frac{dt}{dx}$$
 
-*   $n(A \\cup B) = n(A) + n(B) - n(A \\cap B)$
-*   $n(A \\cup B \\cup C) = n(A) + n(B) + n(C) - n(A \\cap B) - n(B \\cap C) - n(C \\cap A) + n(A \\cap B \\cap C)$
+---
 
-**ডি মরগানের সূত্র (De Morgan's Laws)**:
-1.  $(A \\cup B)' = A' \\cap B'$
-2.  $(A \\cap B)' = A' \\cup B'$
+## ৪. সম্ভাবনা ও বেয়স উপপাদ্য (Probability & Bayes' Theorem)
 
-> "গণিতের সৌন্দর্য তার যুক্তির মধ্যে নিহিত।"
+*   **শর্তাধীন সম্ভাবনা:** $P(A|B) = \\frac{P(A \\cap B)}{P(B)} \\quad (P(B) > 0)$
+*   **গুণন উপপাদ্য:** $P(A \\cap B) = P(A) \\cdot P(B|A) = P(B) \\cdot P(A|B)$
+*   **স্বাধীন ঘটনা:** $P(A \\cap B) = P(A) \\cdot P(B)$
+*   **বেয়স উপপাদ্য (Bayes' Theorem):**
+    $$P(E_i|A) = \\frac{P(E_i) \\cdot P(A|E_i)}{\\sum_{k=1}^n P(E_k) \\cdot P(A|E_k)}$$
 `;
 
-const complexNumbersBengaliContent = `
-## জটিল সংখ্যা (Complex Numbers) - One Shot for WBJEE
-
-জটিল সংখ্যা WBJEE পরীক্ষার জন্য অত্যন্ত গুরুত্বপূর্ণ একটি অধ্যায়। এখান থেকে প্রতি বছর ২-৩ টি প্রশ্ন আসে।
-
-### ১. জটিল সংখ্যার ধারণা (Concept of Complex Numbers)
-কোনো সংখ্যাকে $z = x + iy$ আকারে প্রকাশ করা গেলে তাকে তাকে জটিল সংখ্যা বলে, যেখানে $x$ এবং $y$ হলো বাস্তব সংখ্যা এবং $i = \\sqrt{-1}$।
-*   **বাস্তব অংশ (Real Part):** $Re(z) = x$
-*   **অবাস্তব অংশ (Imaginary Part):** $Im(z) = y$
-
-### ২. আরগ্যান্ড চিত্র (Argand Plane) ও পোলার আকার (Polar Form)
-জটিল সংখ্যাকে একটি দ্বিমাত্রিক তলে বিন্দুরূপে $(x, y)$ প্রকাশ করা যায়, যাকে আরগ্যান্ড তল বলে।
-
-![Argand Plane](data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%231e1e2f%22%20rx%3D%2215%22%2F%3E%3Cg%20stroke%3D%22%23333%22%20stroke-width%3D%221%22%3E%3Cline%20x1%3D%220%22%20y1%3D%22150%22%20x2%3D%22400%22%20y2%3D%22150%22%2F%3E%3Cline%20x1%3D%22200%22%20y1%3D%220%22%20x2%3D%22200%22%20y2%3D%22300%22%2F%3E%3C%2Fg%3E%3Ctext%20x%3D%22360%22%20y%3D%22140%22%20fill%3D%22%23888%22%20font-family%3D%22sans-serif%22%20font-size%3D%2212%22%3ERe(z)%3C%2Ftext%3E%3Ctext%20x%3D%22210%22%20y%3D%2220%22%20fill%3D%22%23888%22%20font-family%3D%22sans-serif%22%20font-size%3D%2212%22%3EIm(z)%3C%2Ftext%3E%3Cline%20x1%3D%22200%22%20y1%3D%22150%22%20x2%3D%22320%22%20y2%3D%2260%22%20stroke%3D%22%23ff2a6d%22%20stroke-width%3D%223%22%20marker-end%3D%22url(%23arrow)%22%2F%3E%3Cpath%20d%3D%22M%20240%20150%20A%2040%2040%200%200%200%20232%20126%22%20fill%3D%22none%22%20stroke%3D%22%2305d9e8%22%20stroke-width%3D%222%22%2F%3E%3Ctext%20x%3D%22245%22%20y%3D%22140%22%20fill%3D%22%2305d9e8%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%3E%CE%B8%3C%2Ftext%3E%3Cline%20x1%3D%22320%22%20y1%3D%2260%22%20x2%3D%22320%22%20y2%3D%22150%22%20stroke%3D%22%23d1f7ff%22%20stroke-width%3D%221.5%22%20stroke-dasharray%3D%225%2C5%22%2F%3E%3Cline%20x1%3D%22320%22%20y1%3D%2260%22%20x2%3D%22200%22%20y2%3D%2260%22%20stroke%3D%22%23d1f7ff%22%20stroke-width%3D%221.5%22%20stroke-dasharray%3D%225%2C5%22%2F%3E%3Ctext%20x%3D%22330%22%20y%3D%2255%22%20fill%3D%22%23fff%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22bold%22%3Ez%20%3D%20x%20%2B%20iy%3C%2Ftext%3E%3Ctext%20x%3D%22250%22%20y%3D%2295%22%20fill%3D%22%23ff2a6d%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22bold%22%3Er%20%3D%20%7Cz%7C%3C%2Ftext%3E%3Ctext%20x%3D%22255%22%20y%3D%22165%22%20fill%3D%22%23d1f7ff%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%3Ex%3C%2Ftext%3E%3Ctext%20x%3D%22185%22%20y%3D%22105%22%20fill%3D%22%23d1f7ff%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%3Ey%3C%2Ftext%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%2260%22%20r%3D%225%22%20fill%3D%22%2301c5c4%22%2F%3E%3Cdefs%3E%3Cmarker%20id%3D%22arrow%22%20markerWidth%3D%2210%22%20markerHeight%3D%2210%22%20refX%3D%227%22%20refY%3D%223%22%20orient%3D%22auto%22%3E%3Cpath%20d%3D%22M0%2C0%20L0%2C6%20L9%2C3%20z%22%20fill%3D%22%23ff2a6d%22%20%2F%3E%3C%2Fmarker%3E%3C%2Fdefs%3E%3C%2Fsvg%3E)
-
-*   **মডুলাস (Modulus):** মূলবিন্দু থেকে দূরত্ত্ব, $|z| = r = \\sqrt{x^2 + y^2}$
-*   **আর্গুমেন্ট (Argument):** $x$-অক্ষের ধনাত্মক দিকের সাথে উৎপন্ন কোণ, $\\theta = \\tan^{-1}(\\frac{y}{x})$
-*   **পোলার আকার:** $z = r(\\cos\\theta + i\\sin\\theta) = re^{i\\theta}$ (অয়লারের সূত্র)
-
-### ৩. অনুবন্ধী জটিল সংখ্যা (Conjugate of a Complex Number)
-$z = x + iy$ হলে, এর অনুবন্ধী জটিল সংখ্যা $\\bar{z} = x - iy$।
-**বৈশিষ্ট্য:**
-*   $z \\bar{z} = |z|^2$
-*   $\\overline{z_1 \\pm z_2} = \\bar{z}_1 \\pm \\bar{z}_2$
-
-### ৪. এককের ঘনমূল (Cube Roots of Unity)
-সমীকরণ $x^3 = 1$ এর তিনটি মূল হলো: $1, \\omega, \\omega^2$
-যেখানে $\\omega = \\frac{-1 + i\\sqrt{3}}{2}$ এবং $\\omega^2 = \\frac{-1 - i\\sqrt{3}}{2}$
-**বৈশিষ্ট্য:**
-*   $1 + \\omega + \\omega^2 = 0$
-*   $\\omega^3 = 1$
-
-### ৫. ডি ময়ভারের উপপাদ্য (De Moivre's Theorem)
-যেকোনো মূলদ সংখ্যা $n$ এর জন্য:
-$(\\cos\\theta + i\\sin\\theta)^n = \\cos(n\\theta) + i\\sin(n\\theta)$
-
-**অয়লারের সূত্র (Euler's Formula) এর গ্রাফিক্যাল রূপ:**
-$e^{ix} = \\cos x + i\\sin x$
-
-নিচের গ্রাফে $\\sin(x)$ এবং $\\cos(x)$ এর তরঙ্গ দেখানো হলো, যা জটিল তলে ঘূর্ণন নির্দেশ করে:
-
-\`\`\`mathplot
-{
-  "functions": [
-    { "fn": "sin(x)", "color": "#ff2a6d", "name": "sin(x) [Imaginary Part]" },
-    { "fn": "cos(x)", "color": "#05d9e8", "name": "cos(x) [Real Part]" }
-  ],
-  "domain": [-6.28, 6.28],
-  "yDomain": [-1.5, 1.5],
-  "step": 0.1,
-  "height": 300
-}
-\`\`\`
-
-### WBJEE এর জন্য গুরুত্বপূর্ণ টিপস:
-1.  **Locus (সঞ্চারপথ) - সরলরেখা:** $|z - z_1| = |z - z_2|$ একটি সরলরেখা নির্দেশ করে যা $z_1$ ও $z_2$ এর লম্ব সমদ্বিখণ্ডক।
-উদাহরণস্বরূপ, $|z - 2| = |z - 2i|$ এর সঞ্চারপথ হলো $y = x$ রেখা:
-
-\`\`\`mathplot
-{
-  "functions": [
-    { "fn": "x", "color": "#b5179e", "name": "y = x (Perpendicular Bisector)" }
-  ],
-  "domain": [-5, 5],
-  "yDomain": [-5, 5],
-  "step": 0.5,
-  "height": 250
-}
-\`\`\`
-
-2.  **Locus (সঞ্চারপথ) - বৃত্ত:** $|z - z_0| = r$ একটি বৃত্ত নির্দেশ করে যার কেন্দ্র $z_0$ এবং ব্যাসার্ধ $r$।
-উদাহরণস্বরূপ, $|z| = 5$ একটি বৃত্ত যার কেন্দ্র মূলবিন্দুতে $(0,0)$ এবং ব্যাসার্ধ $5$:
-
-\`\`\`mathplot
-{
-  "functions": [
-    { "fn": "sqrt(25 - x^2)", "color": "#05d9e8", "name": "Upper Semicircle" },
-    { "fn": "-sqrt(25 - x^2)", "color": "#ff2a6d", "name": "Lower Semicircle" }
-  ],
-  "domain": [-5.5, 5.5],
-  "yDomain": [-6, 6],
-  "step": 0.1,
-  "height": 300
-}
-\`\`\`
-
-3.  **সর্বোচ্চ ও সর্বনিম্ন মান:** ত্রিভুজ অসমতা (Triangle Inequality) ব্যবহার করো: $||z_1| - |z_2|| \\le |z_1 \\pm z_2| \\le |z_1| + |z_2|$
-`;
-
-// ── Materials Data ──────────────────────────────────────────────────────────────
-
-
-const algebraBengaliContent = `
-## বীজগণিত (Algebra) - One Shot for WBJEE
-
-বীজগণিত WBJEE এর একটি বিশাল অংশ। এই নোটে আমরা দ্বিঘাত সমীকরণ, প্রগতি এবং লগারিদম সম্পর্কে জানব।
-
-### ১. দ্বিঘাত সমীকরণ (Quadratic Equations)
-$ax^2 + bx + c = 0$ সমীকরণের মূলদ্বয় $\\alpha, \\beta$ হলে:
-*   মূলদ্বয়ের যোগফল: $\\alpha + \\beta = -\\frac{b}{a}$
-*   মূলদ্বয়ের গুণফল: $\\alpha\\beta = \\frac{c}{a}$
-*   শ্রীধর আচার্যের সূত্র: $x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$
-
-### ২. সমান্তর প্রগতি (Arithmetic Progression - AP)
-*   $n$-তম পদ: $t_n = a + (n-1)d$
-*   $n$ সংখ্যক পদের যোগফল: $S_n = \\frac{n}{2}[2a + (n-1)d]$
-
-### ৩. গুণোত্তর প্রগতি (Geometric Progression - GP)
-*   $n$-তম পদ: $t_n = ar^{n-1}$
-*   $n$ সংখ্যক পদের যোগফল: $S_n = \\frac{a(r^n - 1)}{r - 1}$ (যখন $r > 1$)
-*   অসীম গুণোত্তর ধারার যোগফল: $S_\\infty = \\frac{a}{1 - r}$ (যখন $|r| < 1$)
-`;
-
-const trigonometryBengaliContent = `
-## ত্রিকোণমিতি (Trigonometry) - One Shot for WBJEE
-
-ত্রিকোণমিতি থেকে সরাসরি এবং অন্যান্য অধ্যায়ের সাথে যুক্ত হয়ে অনেক প্রশ্ন আসে।
-
-### ১. যৌগিক কোণ (Compound Angles)
-*   $\\sin(A \\pm B) = \\sin A \\cos B \\pm \\cos A \\sin B$
-*   $\\cos(A \\pm B) = \\cos A \\cos B \\mp \\sin A \\sin B$
-*   $\\tan(A \\pm B) = \\frac{\\tan A \\pm \\tan B}{1 \\mp \\tan A \\tan B}$
-
-### ২. গুণিতক কোণ (Multiple Angles)
-*   $\\sin 2A = 2\\sin A \\cos A = \\frac{2\\tan A}{1 + \\tan^2 A}$
-*   $\\cos 2A = \\cos^2 A - \\sin^2 A = 1 - 2\\sin^2 A = 2\\cos^2 A - 1$
-*   $\\tan 2A = \\frac{2\\tan A}{1 - \\tan^2 A}$
-
-### ৩. ত্রিকোণমিতিক সমীকরণ (Trigonometric Equations)
-*   $\\sin \\theta = 0 \\implies \\theta = n\\pi$
-*   $\\cos \\theta = 0 \\implies \\theta = (2n+1)\\frac{\\pi}{2}$
-*   $\\tan \\theta = 0 \\implies \\theta = n\\pi$
-`;
-
-const coordinateGeometryBengaliContent = `
-## স্থানাঙ্ক জ্যামিতি (Coordinate Geometry) - One Shot for WBJEE
-
-স্থানাঙ্ক জ্যামিতি WBJEE এর অন্যতম স্কোরিং অংশ।
-
-### ১. সরলরেখা (Straight Lines)
-*   দুটি বিন্দুর দূরত্ব: $d = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$
-*   প্রবণতা (Slope): $m = \\frac{y_2 - y_1}{x_2 - x_1}$
-*   সরলরেখার সমীকরণ: $y - y_1 = m(x - x_1)$
-*   দুটি রেখার মধ্যবর্তী কোণ: $\\tan \\theta = \\left| \\frac{m_1 - m_2}{1 + m_1 m_2} \\right|$
-
-### ২. বৃত্ত (Circles)
-*   বৃত্তের সাধারণ সমীকরণ: $x^2 + y^2 + 2gx + 2fy + c = 0$
-*   কেন্দ্র: $(-g, -f)$
-*   ব্যাসার্ধ: $r = \\sqrt{g^2 + f^2 - c}$
-
-### ৩. পরাবৃত্ত (Parabola)
-*   আদর্শ সমীকরণ: $y^2 = 4ax$
-*   নাভি (Focus): $(a, 0)$
-*   নিয়ামক (Directrix): $x = -a$
-`;
-
-const calculusBengaliContent = `
-## ক্যালকুলাস (Calculus) - One Shot for WBJEE
-
-ক্যালকুলাসের ভিত্তি হলো সীমা, সন্ততা এবং অবকলনযোগ্যতা।
-
-### ১. সীমা (Limits)
-*   $\\lim_{x \\to 0} \\frac{\\sin x}{x} = 1$
-*   $\\lim_{x \\to 0} \\frac{\\tan x}{x} = 1$
-*   $\\lim_{x \\to 0} \\frac{e^x - 1}{x} = 1$
-*   $\\lim_{x \\to 0} \\frac{\\ln(1+x)}{x} = 1$
-
-### ২. সন্ততা (Continuity)
-একটি অপেক্ষক $f(x)$, $x=a$ বিন্দুতে সন্তত হবে যদি:
-$\\lim_{x \\to a^-} f(x) = \\lim_{x \\to a^+} f(x) = f(a)$
-
-### ৩. অবকলনযোগ্যতা (Differentiability)
-একটি অপেক্ষক $f(x)$, $x=a$ বিন্দুতে অবকলনযোগ্য হবে যদি LHD = RHD হয়।
-*   $LHD = \\lim_{h \\to 0^-} \\frac{f(a+h) - f(a)}{h}$
-*   $RHD = \\lim_{h \\to 0^+} \\frac{f(a+h) - f(a)}{h}$
-`;
-
-const vectors3DBengaliContent = `
-## ভেক্টর ও 3D জ্যামিতি (Vectors & 3D Geometry) - One Shot for WBJEE
-
-### ১. ভেক্টর (Vectors)
-*   ডট গুণফল (Dot Product): $\\vec{a} \\cdot \\vec{b} = |\\vec{a}| |\\vec{b}| \\cos \\theta$
-*   ক্রস গুণফল (Cross Product): $\\vec{a} \\times \\vec{b} = |\\vec{a}| |\\vec{b}| \\sin \\theta \\hat{n}$
-*   দুটি ভেক্টর লম্ব হওয়ার শর্ত: $\\vec{a} \\cdot \\vec{b} = 0$
-*   দুটি ভেক্টর সমান্তরাল হওয়ার শর্ত: $\\vec{a} \\times \\vec{b} = \\vec{0}$
-
-### ২. 3D জ্যামিতি (3D Geometry)
-*   দুটি বিন্দুর দূরত্ব: $d = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2 + (z_2 - z_1)^2}$
-*   দিক কোসাইন (Direction Cosines): $l^2 + m^2 + n^2 = 1$
-*   সমতলের সমীকরণ: $ax + by + cz + d = 0$
-`;
-
-const probabilityBengaliContent = `
-## সম্ভাবনা ও পরিসংখ্যান (Probability & Statistics) - One Shot for WBJEE
-
-### ১. সম্ভাবনা (Probability)
-*   $P(A) = \\frac{n(A)}{n(S)}$
-*   $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$
-*   শর্তাধীন সম্ভাবনা (Conditional Probability): $P(A|B) = \\frac{P(A \\cap B)}{P(B)}$
-*   স্বাধীন ঘটনা (Independent Events): $P(A \\cap B) = P(A)P(B)$
-
-### ২. পরিসংখ্যান (Statistics)
-*   গড় (Mean): $\\bar{x} = \\frac{\\sum x_i}{n}$
-*   ভেদমান (Variance): $\\sigma^2 = \\frac{\\sum (x_i - \\bar{x})^2}{n}$
-*   সম্যক বিচ্যুতি (Standard Deviation): $\\sigma = \\sqrt{Variance}$
-`;
-
-const matricesBengaliContent = `
-## ম্যাট্রিক্স ও নির্ণায়ক (Matrices & Determinants) - One Shot for WBJEE
-
-### ১. ম্যাট্রিক্স (Matrices)
-*   ম্যাট্রিক্সের গুণন: $AB \\neq BA$ (সাধারণত)
-*   পরিবর্ত ম্যাট্রিক্স (Transpose): $(AB)^T = B^T A^T$
-*   বিপরীত ম্যাট্রিক্স (Inverse): $A^{-1} = \\frac{1}{|A|} adj(A)$
-
-### ২. নির্ণায়ক (Determinants)
-*   $|AB| = |A||B|$
-*   $|A^T| = |A|$
-*   ক্রেমারের নিয়ম (Cramer's Rule): $x = \\frac{D_x}{D}, y = \\frac{D_y}{D}, z = \\frac{D_z}{D}$
-`;
-
-const permutationsBengaliContent = `
-## বিন্যাস ও সমবায় (Permutations & Combinations) - One Shot for WBJEE
-
-### ১. বিন্যাস (Permutations)
-*   $n$ সংখ্যক ভিন্ন বস্তু থেকে $r$ সংখ্যক বস্তু নিয়ে বিন্যাস সংখ্যা: $^nP_r = \\frac{n!}{(n-r)!}$
-*   সবগুলো বস্তু নিয়ে বিন্যাস সংখ্যা: $n!$
-*   বৃত্তাকার বিন্যাস: $(n-1)!$
-
-### ২. সমবায় (Combinations)
-*   $n$ সংখ্যক ভিন্ন বস্তু থেকে $r$ সংখ্যক বস্তু নিয়ে সমবায় সংখ্যা: $^nC_r = \\frac{n!}{r!(n-r)!}$
-*   $^nC_r = ^nC_{n-r}$
-*   $^nC_r + ^nC_{r-1} = ^{n+1}C_r$
-`;
-
-const integrationBengaliContent = `
-## অন্তরকলন ও সমাকলন (Differentiation & Integration) - One Shot for WBJEE
-
-### ১. অন্তরকলন (Differentiation)
-*   $\\frac{d}{dx}(x^n) = nx^{n-1}$
-*   $\\frac{d}{dx}(e^x) = e^x$
-*   $\\frac{d}{dx}(\\ln x) = \\frac{1}{x}$
-*   $\\frac{d}{dx}(\\sin x) = \\cos x$
-
-### ২. সমাকলন (Integration)
-*   $\\int x^n dx = \\frac{x^{n+1}}{n+1} + C$
-*   $\\int e^x dx = e^x + C$
-*   $\\int \\frac{1}{x} dx = \\ln|x| + C$
-*   $\\int \\sin x dx = -\\cos x + C$
-
-### ৩. নির্দিষ্ট সমাকলন (Definite Integration)
-*   $\\int_a^b f(x) dx = F(b) - F(a)$
-*   $\\int_0^a f(x) dx = \\int_0^a f(a-x) dx$
-`;
-
-const wb11Sem3RelationsContent = `
+const wb12Sem3RelationsContent = `
 ## ইউনিট ১: সম্বন্ধ ও অপেক্ষক (Relations & Functions)
 ### WB Board Class 12 (Third Semester) Special Notes
 
-এই ইউনিটে সম্বন্ধ, চিত্রণ বা অপেক্ষক এবং বিপরীত বৃত্তীয় অপেক্ষকসমূহ (Inverse Trigonometric Functions) সম্পর্কে আলোচনা করা হয়েছে।
+এই ইউনিটে সম্বন্ধ, চিত্রণ বা অপেক্ষক এবং বিপরীত বৃত্তীয় অপেক্ষকসমূহ (Inverse Trigonometric Functions) বিশদভাবে আলোচিত হয়েছে।
 
 ---
 
@@ -397,7 +156,8 @@ const wb11Sem3RelationsContent = `
 *   **স্বসম (Reflexive):** যদি প্রত্যেক $a \\in A$-এর জন্য $(a, a) \\in R$ হয়।
 *   **প্রতিসম (Symmetric):** যদি $(a, b) \\in R \\implies (b, a) \\in R$ হয়।
 *   **সংক্রমণ (Transitive):** যদি $(a, b) \\in R$ এবং $(b, c) \\in R \\implies (a, c) \\in R$ হয়।
-*   **সমতুল্য সম্বন্ধ (Equivalence Relation):** কোনো সম্বন্ধ যদি একাধারে স্বসম, প্রতিসম এবং সংক্রমণ হয়, তবে তাকে সমতুল্যতা সম্বন্ধ বলে।
+*   **সমতুল্যতা সম্বন্ধ (Equivalence Relation):** কোনো সম্বন্ধ যদি একাধারে স্বসম, প্রতিসম এবং সংক্রমণ হয়, তবে তাকে সমতুল্যতা সম্বন্ধ বলে।
+*   **সমতুল্যতা শ্রেণি (Equivalence Class):** $[a] = \\{x \\in A : (x, a) \\in R\\}$
 
 ---
 
@@ -411,7 +171,7 @@ const wb11Sem3RelationsContent = `
 ---
 
 ### ৩. বিপরীত বৃত্তীয় অপেক্ষকসমূহ (Inverse Trigonometric Functions)
-*   **$\\sin^{-1} x$:** অঞ্চল (Domain) $[-1, 1]$, মুখ্য মান বিস্তার (Principal Value Branch) $\\left[-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right]$
+*   **$\\sin^{-1} x$:** অঞ্চল $[-1, 1]$, মুখ্য মান বিস্তার $\\left[-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right]$
 *   **$\\cos^{-1} x$:** অঞ্চল $[-1, 1]$, মুখ্য মান বিস্তার $[0, \\pi]$
 *   **$\\tan^{-1} x$:** অঞ্চল $\\mathbb{R}$, মুখ্য মান বিস্তার $\\left(-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right)$
 *   **গুরুত্বপূর্ণ ধর্মাবলি:**
@@ -420,8 +180,8 @@ const wb11Sem3RelationsContent = `
     *   $\\tan^{-1} x + \\tan^{-1} y = \\tan^{-1}\\left(\\frac{x + y}{1 - xy}\\right) \\quad (xy < 1)$
 `;
 
-const wb11Sem3AlgebraContent = `
-## 📂 ইউনিট ২: বীজগণিত (Algebra)
+const wb12Sem3AlgebraContent = `
+## ইউনিট ২: বীজগণিত (Algebra - Matrices & Determinants)
 ### WB Board Class 12 (Third Semester) Special Notes
 
 ম্যাট্রিক্সের প্রকারভেদ, ম্যাট্রিক্স প্রক্রিয়াসমূহ, ডিটারমিন্যান্ট এবং সমীকরণ সমাধান।
@@ -429,7 +189,7 @@ const wb11Sem3AlgebraContent = `
 ---
 
 ### ১. ম্যাট্রিক্সের প্রকারভেদ ও প্রক্রিয়াসমূহ (Matrix Operations)
-*   **প্রকারভেদ:** সারি ম্যাট্রিক্স (Row), স্তম্ভ ম্যাট্রিক্স (Column), বর্গ ম্যাট্রিক্স (Square), শূন্য ম্যাট্রিক্স (Null), একক ম্যাট্রিক্স ($I$), কর্ন ম্যাট্রিক্স (Diagonal)।
+*   **প্রকারভেদ:** সারি ম্যাট্রিক্স (Row), স্তম্ভ ম্যাট্রিক্স (Column), বর্গ ম্যাট্রিক্স (Square), শূন্য ম্যাট্রিক্স (Null), একক ম্যাট্রিক্স ($I$), কর্ণ ম্যাট্রিক্স (Diagonal)।
 *   **ম্যাট্রিক্স গুণন:** $A_{m \\times n}$ এবং $B_{n \\times p}$ হলে $AB_{m \\times p}$ সংজ্ঞাত হয়। মনে রাখবে সাধারণত $AB \\neq BA$ (ম্যাট্রিক্স গুণন বিনিময় নিয়ম মেনে চলে না)।
 *   **পরিবর্ত ম্যাট্রিক্স (Transpose $A^T$ বা $A'$):**
     *   $(AB)^T = B^T A^T$ (Reversal Law)
@@ -456,8 +216,8 @@ const wb11Sem3AlgebraContent = `
     $$AX = B \\implies X = A^{-1} B$$
 `;
 
-const wb11Sem3CalculusContent = `
-## 📂 ইউনিট ৩: কলনবিদ্যা (Calculus)
+const wb12Sem3CalculusContent = `
+## ইউনিট ৩: কলনবিদ্যা (Calculus - Continuity & Derivatives)
 ### WB Board Class 12 (Third Semester) Special Notes
 
 সীমা (রিভিশন), সন্ততা ও অবকলনযোগ্যতা, অবকলন এবং দ্বিতীয় ক্রমের অন্তরকলজ।
@@ -495,8 +255,8 @@ const wb11Sem3CalculusContent = `
     $$\\frac{d^2y}{dx^2} = \\frac{d}{dt}\\left(\\frac{dy}{dx}\\right) \\cdot \\frac{dt}{dx}$$
 `;
 
-const wb11Sem3ProbabilityContent = `
-## 📂 ইউনিট ৪: সম্ভাবনা (Probability)
+const wb12Sem3ProbabilityContent = `
+## ইউনিট ৪: সম্ভাবনা (Probability - Bayes' Theorem)
 ### WB Board Class 12 (Third Semester) Special Notes
 
 শর্তাধীন সম্ভাবনা, গুণন উপপাদ্য এবং বেয়স উপপাদ্যের প্রমাণ ও গাণিতিক প্রয়োগ।
@@ -528,309 +288,383 @@ $$P(E_k|A) = \\frac{P(E_k) \\cdot P(A|E_k)}{\\sum_{i=1}^n P(E_i) \\cdot P(A|E_i)
 *বোর্ডের পরীক্ষায় এই উপপাদ্যের বিবৃতি ও সমস্যা সমাধান ৫ নম্বরের প্রশ্নের জন্য অত্যন্ত গুরুত্বপূর্ণ।*
 `;
 
+// ── WBJEE One-Shot & Visual Guides ─────────────────────────────────────────────
+
+const complexNumbersBengaliContent = `
+## জটিল সংখ্যা (Complex Numbers) - One Shot for WBJEE
+
+জটিল সংখ্যা WBJEE পরীক্ষার জন্য অত্যন্ত গুরুত্বপূর্ণ একটি অধ্যায়। এখান থেকে প্রতি বছর ২-৩ টি প্রশ্ন আসে।
+
+### ১. জটিল সংখ্যার ধারণা (Concept of Complex Numbers)
+কোনো সংখ্যাকে $z = x + iy$ আকারে প্রকাশ করা গেলে তাকে জটিল সংখ্যা বলে, যেখানে $x$ এবং $y$ হলো বাস্তব সংখ্যা এবং $i = \\sqrt{-1}$।
+*   **বাস্তব অংশ (Real Part):** $Re(z) = x$
+*   **অবাস্তব অংশ (Imaginary Part):** $Im(z) = y$
+
+### ২. আরগ্যান্ড চিত্র (Argand Plane) ও পোলার আকার (Polar Form)
+জটিল সংখ্যাকে একটি দ্বিমাত্রিক তলে বিন্দুরূপে $(x, y)$ প্রকাশ করা যায়।
+
+*   **মডুলাস (Modulus):** মূলবিন্দু থেকে দূরত্ব, $|z| = r = \\sqrt{x^2 + y^2}$
+*   **আর্গুমেন্ট (Argument):** $x$-অক্ষের ধনাত্মক দিকের সাথে উৎপন্ন কোণ, $\\theta = \\tan^{-1}(\\frac{y}{x})$
+*   **পোলার আকার:** $z = r(\\cos\\theta + i\\sin\\theta) = re^{i\\theta}$ (অয়লারের সূত্র)
+
+### ৩. অনুবন্ধী জটিল সংখ্যা (Conjugate)
+$z = x + iy$ হলে, এর অনুবন্ধী $\\bar{z} = x - iy$।
+*   $z \\bar{z} = |z|^2$
+*   $\\overline{z_1 \\pm z_2} = \\bar{z}_1 \\pm \\bar{z}_2$
+
+### ৪. এককের ঘনমূল (Cube Roots of Unity)
+সমীকরণ $x^3 = 1$ এর তিনটি মূল: $1, \\omega, \\omega^2$
+*   $1 + \\omega + \\omega^2 = 0$
+*   $\\omega^3 = 1$
+
+### ৫. অয়লারের সমীকরণ ও ভিজ্যুয়াল গ্রাফ
+$e^{ix} = \\cos x + i\\sin x$
+
+\`\`\`mathplot
+{
+  "functions": [
+    { "fn": "sin(x)", "color": "#d4af37", "name": "sin(x) [Imaginary Part]" },
+    { "fn": "cos(x)", "color": "#60a5fa", "name": "cos(x) [Real Part]" }
+  ],
+  "domain": [-6.28, 6.28],
+  "yDomain": [-1.5, 1.5],
+  "step": 0.1,
+  "height": 300
+}
+\`\`\`
+
+### WBJEE গুরুত্বপূর্ণ সঞ্চারপথ (Locus):
+1.  **সরলরেখা:** $|z - z_1| = |z - z_2|$ হলো $z_1$ ও $z_2$ এর সংযোগকারী রেখাংশের লম্ব সমদ্বিখণ্ডক।
+2.  **বৃত্ত:** $|z - z_0| = r$ হলো কেন্দ্র $z_0$ এবং ব্যাসার্ধ $r$ বিশিষ্ট বৃত্ত।
+`;
+
+const coordinateGeometryBengaliContent = `
+## স্থানাঙ্ক জ্যামিতি (Coordinate Geometry) - One Shot for WBJEE
+
+স্থানাঙ্ক জ্যামিতি WBJEE এর অন্যতম স্কোরিং অংশ।
+
+### ১. সরলরেখা (Straight Lines)
+*   দুটি বিন্দুর দূরত্ব: $d = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$
+*   প্রবণতা (Slope): $m = \\frac{y_2 - y_1}{x_2 - x_1}$
+*   সরলরেখার সমীকরণ: $y - y_1 = m(x - x_1)$
+*   ছেদিতাংশ আকার: $\\frac{x}{a} + \\frac{y}{b} = 1$
+*   দুটি রেখার মধ্যবর্তী কোণ: $\\tan \\theta = \\left| \\frac{m_1 - m_2}{1 + m_1 m_2} \\right|$
+
+### ২. বৃত্ত (Circles)
+*   বৃত্তের সাধারণ সমীকরণ: $x^2 + y^2 + 2gx + 2fy + c = 0$
+*   কেন্দ্র: $(-g, -f)$, ব্যাসার্ধ: $r = \\sqrt{g^2 + f^2 - c}$
+*   স্পর্শকের সমীকরণ: $xx_1 + yy_1 + g(x+x_1) + f(y+y_1) + c = 0$
+
+### ৩. পরাবৃত্ত (Parabola)
+*   আদর্শ সমীকরণ: $y^2 = 4ax$
+*   নাভি (Focus): $(a, 0)$, নিয়ামক (Directrix): $x = -a$
+*   নাভিলম্বের দৈর্ঘ্য: $4a$
+`;
+
+const algebraBengaliContent = `
+## বীজগণিত (Algebra) - One Shot for WBJEE
+
+### ১. দ্বিঘাত সমীকরণ (Quadratic Equations)
+$ax^2 + bx + c = 0$ সমীকরণের মূলদ্বয় $\\alpha, \\beta$ হলে:
+*   মূলদ্বয়ের যোগফল: $\\alpha + \\beta = -\\frac{b}{a}$
+*   মূলদ্বয়ের গুণফল: $\\alpha\\beta = \\frac{c}{a}$
+*   নিরূপক (Discriminant): $D = b^2 - 4ac$
+    *   $D > 0$: মূলদ্বয় বাস্তব ও অসমান
+    *   $D = 0$: মূলদ্বয় বাস্তব ও সমান
+    *   $D < 0$: মূলদ্বয় জটিল ও অনুবন্ধী
+
+### ২. প্রগতি (AP & GP)
+*   AP $n$-তম পদ: $t_n = a + (n-1)d$
+*   AP যোগফল: $S_n = \\frac{n}{2}[2a + (n-1)d]$
+*   GP $n$-তম পদ: $t_n = ar^{n-1}$
+*   GP যোগফল: $S_n = \\frac{a(r^n - 1)}{r - 1}$
+`;
+
+const vectors3DBengaliContent = `
+## ভেক্টর ও 3D জ্যামিতি (Vectors & 3D Geometry) - WBJEE One Shot
+
+### ১. ভেক্টর বীজগণিত
+*   স্কেলার গুণফল (Dot Product): $\\vec{a} \\cdot \\vec{b} = |\\vec{a}| |\\vec{b}| \\cos \\theta$
+    *   দুটি ভেক্টর লম্ব হওয়ার শর্ত: $\\vec{a} \\cdot \\vec{b} = 0$
+*   ভেক্টর গুণফল (Cross Product): $\\vec{a} \\times \\vec{b} = |\\vec{a}| |\\vec{b}| \\sin \\theta \\hat{n}$
+    *   দুটি ভেক্টর সমান্তরাল হওয়ার শর্ত: $\\vec{a} \\times \\vec{b} = \\vec{0}$
+*   স্কেলার গুণন প্রক্ষেপ (Projection): $\\vec{a}$ এর ওপর $\\vec{b}$ এর প্রক্ষেপ = $\\frac{\\vec{a} \\cdot \\vec{b}}{|\\vec{a}|}$
+
+### ২. ত্রিমাত্রিক জ্যামিতি (3D Lines & Planes)
+*   দিক কোসাইন (Direction Cosines): $l^2 + m^2 + n^2 = 1$
+*   সরলরেখার প্রতিসম আকার: $\\frac{x - x_1}{a} = \\frac{y - y_1}{b} = \\frac{z - z_1}{c}$
+*   সমতলের সমীকরণ: $a(x - x_1) + b(y - y_1) + c(z - z_1) = 0$
+`;
+
+// ── Class 10 Madhyamik Content ─────────────────────────────────────────────────
+
+const madhyamikQuadraticGeometryContent = `
+# 📘 মাধ্যমিক গণিত স্পেশাল নোটস: একচলবিশিষ্ট দ্বিঘাত সমীকরণ ও বৃত্তের উপপাদ্য
+### WBBSE Class 10 Madhyamik Complete Capsule
+
+মাধ্যমিক পরীক্ষায় সর্বোচ্চ নম্বর নিশ্চিত করতে রাজ স্যারের বিশেষ সংকলন।
+
+---
+
+## ১. একচলবিশিষ্ট দ্বিঘাত সমীকরণ (Quadratic Equations in One Variable)
+
+*   **আদর্শ রূপ:** $ax^2 + bx + c = 0 \\quad (a \\neq 0)$
+*   **শ্রীধর আচার্যের সূত্র:**
+    $$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$$
+*   **বীজের প্রকৃতি ও নিরূপক ($D = b^2 - 4ac$):**
+    1.  $b^2 - 4ac > 0$ হলে বীজদ্বয় বাস্তব ও অসমান।
+    2.  $b^2 - 4ac = 0$ হলে বীজদ্বয় বাস্তব ও সমান ($x = -\\frac{b}{2a}$)।
+    3.  $b^2 - 4ac < 0$ হলে কোনো বাস্তব বীজ থাকে না।
+*   **বীজদ্বয়ের সম্পর্ক:** যদি বীজদ্বয় $\\alpha$ ও $\\beta$ হয়:
+    *   $\\alpha + \\beta = -\\frac{b}{a}$
+    *   $\\alpha \\cdot \\beta = \\frac{c}{a}$
+    *   সমীকরণ গঠন: $x^2 - (\\alpha + \\beta)x + \\alpha\\beta = 0$
+
+---
+
+## ২. বৃত্ত সম্পর্কিত উপপাদ্য (Circle Theorems)
+
+*   **উপপাদ্য ৩২:** ব্যাস নয় এরূপ কোনো জ্যা-এর ওপর বৃত্তের কেন্দ্র থেকে লম্ব অঙ্কন করলে, ওই লম্ব জ্যাটিকে সমদ্বিখণ্ডিত করে।
+*   **উপপাদ্য ৩৪:** কোনো বৃত্তের একটি বৃত্তচাপের দ্বারা গঠিত সম্মুখ কেন্দ্রস্থ কোণ ওই চাপের দ্বারা গঠিত যেকোনো বৃত্তস্থ কোণের দ্বিগুণ।
+    $$\\angle AOB = 2 \\angle ACB$$
+*   **উপপাদ্য ৩৫:** একই বৃত্তাংশস্থ সকল বৃত্তস্থ কোণের মান সমান।
+*   **উপপাদ্য ৩৭:** অর্ধবৃত্তস্থ কোণ সর্বদাই সমকোণ ($\\angle ACB = 90^\\circ$)।
+*   **উপপাদ্য ৪৮ (পিথাগোরাসের উপপাদ্য):** যেকোনো সমকোণী ত্রিভুজের অতিভুজের ওপর অঙ্কিত বর্গক্ষেত্রের ক্ষেত্রফল অপর দুটি বাহুর ওপর অঙ্কিত বর্গক্ষেত্রের ক্ষেত্রফলের সমষ্টির সমান ($c^2 = a^2 + b^2$)।
+`;
+
+// ── B.Sc Honours Content ───────────────────────────────────────────────────────
+
+const bscHonoursRealAnalysisContent = `
+# 🎓 B.Sc Mathematics Honours: Real Analysis & Point Set Topology
+### Foundations for Pure & Applied Mathematics
+
+A rigorous development of real numbers, bounded sets, and continuous mappings.
+
+---
+
+## 1. Axioms of the Real Field $\\mathbb{R}$
+
+*   **Completeness Axiom (Order-Completeness):** Every non-empty subset $S \\subset \\mathbb{R}$ that is bounded above has a least upper bound (supremum) in $\\mathbb{R}$.
+    $$\\sup(S) \\in \\mathbb{R}$$
+*   **Archimedean Property of $\\mathbb{R}$:**
+    If $x, y \\in \\mathbb{R}$ with $x > 0$, then there exists an integer $n \\in \\mathbb{N}$ such that:
+    $$nx > y$$
+*   **Density of Rationals:** Between any two distinct real numbers $a < b$, there exists a rational number $r \\in \\mathbb{Q}$ and an irrational number $s \\in \\mathbb{R} \\setminus \\mathbb{Q}$.
+
+---
+
+## 2. Point Set Topology on $\\mathbb{R}$
+
+*   **Limit Point (Accumulation Point):** $p \\in \\mathbb{R}$ is a limit point of $S$ if every neighborhood $(p - \\epsilon, p + \\epsilon)$ contains a point $q \\in S$ distinct from $p$.
+*   **Bolzano-Weierstrass Theorem:** Every bounded infinite subset of $\\mathbb{R}$ has at least one accumulation point in $\\mathbb{R}$.
+*   **Heine-Borel Theorem:** A subset $K \\subset \\mathbb{R}$ is compact if and only if it is closed and bounded.
+
+---
+
+## 3. Sequences and Series of Real Numbers
+
+*   **Cauchy Criterion:** A real sequence $\\{a_n\\}$ converges in $\\mathbb{R}$ if and only if it is a Cauchy sequence:
+    $$\\forall \\epsilon > 0, \\exists N \\in \\mathbb{N} \\text{ s.t. } |a_n - a_m| < \\epsilon \\quad \\forall n, m \\ge N$$
+*   **Riemann Integration Condition:** A bounded function $f: [a, b] \\to \\mathbb{R}$ is Riemann integrable if and only if $\\forall \\epsilon > 0$, there exists a partition $P$ such that $U(P, f) - L(P, f) < \\epsilon$.
+`;
+
+// ── Complete Materials Array ───────────────────────────────────────────────────
+
 const materials: Material[] = [
+  // ── Class 12 (Third Semester) Special Materials
+  {
+    id: 'wb12-s3-vault',
+    title: '📜 উচ্চ মাধ্যমিক ৩য় সেমিস্টার: সমগ্র ফর্মুলা ভল্ট ও রিভিশন শিট',
+    description: 'WBCHSE Class 12 Sem 3: সম্বন্ধ, বিপরীত বৃত্তীয় অপেক্ষক, ম্যাট্রিক্স, নির্ণায়ক, অবকলন ও বেয়স উপপাদ্যের এক নজরে পূর্ণাঙ্গ ফর্মুলা শিট।',
+    type: 'notes',
+    category: 'WB Class 12 (Third Semester)',
+    topic: 'Formula Sheet',
+    isPremium: false,
+    readTime: '10 min read',
+    date: '2026-06-01',
+    badge: 'Sem 3 High-Yield'
+  },
   {
     id: 'wb12-s3-unit1',
     title: 'ইউনিট ১: সম্বন্ধ ও অপেক্ষক (Relations & Functions)',
     description: 'WB Board Class 12 Third Semester: সম্বন্ধ, চিত্রণ বা অপেক্ষক এবং বিপরীত বৃত্তীয় অপেক্ষকসমূহ (Inverse Trigonometric Functions) সম্পূর্ণ নোটস।',
     type: 'guide',
-    category: 'Class XII',
+    category: 'WB Class 12 (Third Semester)',
     topic: 'Relations & Functions',
     isPremium: false,
     readTime: '15 min read',
-    date: '2026-06-01',
-    content: wb11Sem3RelationsContent,
+    date: '2026-06-02',
+    badge: 'Core Unit 1'
   },
   {
     id: 'wb12-s3-unit2',
-    title: '📂 ইউনিট ২: বীজগণিত (Algebra - Matrices & Determinants)',
+    title: 'ইউনিট ২: বীজগণিত (Algebra - Matrices & Determinants)',
     description: 'WB Board Class 12 Third Semester: ম্যাট্রিক্সের প্রকারভেদ ও প্রক্রিয়াসমূহ, নির্ণায়ক, অ্যাডজয়েন্ট, বিপরীত ম্যাট্রিক্স ও সমীকরণ সমাধান।',
     type: 'guide',
-    category: 'Class XII',
+    category: 'WB Class 12 (Third Semester)',
     topic: 'Algebra',
     isPremium: false,
     readTime: '18 min read',
-    date: '2026-06-02',
-    content: wb11Sem3AlgebraContent,
+    date: '2026-06-03',
+    badge: 'Core Unit 2'
   },
   {
     id: 'wb12-s3-unit3',
-    title: '📂 ইউনিট ৩: কলনবিদ্যা (Calculus - Continuity & Derivatives)',
+    title: 'ইউনিট ৩: কলনবিদ্যা (Calculus - Continuity & Derivatives)',
     description: 'WB Board Class 12 Third Semester: সীমা রিভিশন, সন্ততা ও অবকলনযোগ্যতা, অবকলন এবং দ্বিতীয় ক্রমের অন্তরকলজ (Second Order Derivative)।',
     type: 'guide',
-    category: 'Class XII',
+    category: 'WB Class 12 (Third Semester)',
     topic: 'Calculus',
     isPremium: false,
     readTime: '20 min read',
-    date: '2026-06-03',
-    content: wb11Sem3CalculusContent,
+    date: '2026-06-04',
+    badge: 'Core Unit 3'
   },
   {
     id: 'wb12-s3-unit4',
-    title: '📂 ইউনিট ৪: সম্ভাবনা (Probability - Bayes\' Theorem)',
+    title: 'ইউনিট ৪: সম্ভাবনা (Probability - Bayes\' Theorem)',
     description: 'WB Board Class 12 Third Semester: শর্তাধীন সম্ভাবনা, গুণন উপপাদ্য এবং বেয়স উপপাদ্য (Bayes\' Theorem) বিশদ বিশ্লেষণ ও সমাধান।',
     type: 'guide',
-    category: 'Class XII',
+    category: 'WB Class 12 (Third Semester)',
     topic: 'Probability',
     isPremium: false,
     readTime: '16 min read',
-    date: '2026-06-04',
-    content: wb11Sem3ProbabilityContent,
-  },
-  {
-    id: '1',
-    title: 'Algebra Formulas Cheat Sheet',
-    description:
-      'A comprehensive list of all important algebra formulas for quick revision.',
-    type: 'notes',
-    category: 'General',
-    topic: 'Algebra',
-    isPremium: false,
-    readTime: '5 min read',
-    date: '2025-06-01',
-    content: `# Algebra Formulas Cheat Sheet\n\n` + sampleContent,
-  },
-  {
-    id: '2',
-    title: 'Calculus Integration Techniques',
-    description:
-      'Detailed notes on advanced integration techniques with examples.',
-    type: 'guide',
-    category: 'Class XII',
-    topic: 'Calculus',
-    isPremium: true,
-    readTime: '15 min read',
-    date: '2025-05-20',
-    content: `# Calculus Integration Techniques\n\n` + sampleContent,
-  },
-  {
-    id: '3',
-    title: 'Trigonometry Masterclass',
-    description:
-      'In-depth article covering basic to advanced trigonometry concepts.',
-    type: 'article',
-    category: 'Class XI',
-    topic: 'Trigonometry',
-    isPremium: true,
-    readTime: '20 min read',
-    date: '2025-05-15',
-    content: `# Trigonometry Masterclass\n\n` + sampleContent,
-  },
-  {
-    id: '4',
-    title: 'Geometry Theorems Summary',
-    description:
-      'Quick summary of all major geometry theorems for competitive exams.',
-    type: 'notes',
-    category: 'General',
-    topic: 'Geometry',
-    isPremium: false,
-    readTime: '8 min read',
-    date: '2025-06-10',
-    content: `# Geometry Theorems Summary\n\n` + sampleContent,
-  },
-  {
-    id: '5',
-    title: 'Probability Concepts Explained',
-    description:
-      'Clear explanations of probability concepts with real-world examples.',
-    type: 'article',
-    category: 'Class XII',
-    topic: 'Probability',
-    isPremium: false,
-    readTime: '12 min read',
-    date: '2025-06-05',
-    content: `# Probability Concepts Explained\n\n` + sampleContent,
-  },
-  {
-    id: '6',
-    title: 'Coordinate Geometry Basics',
-    description:
-      'Foundational guide on coordinate geometry and its applications.',
-    type: 'guide',
-    category: 'Class XI',
-    topic: 'Geometry',
-    isPremium: false,
-    readTime: '10 min read',
-    date: '2025-05-28',
-    content: `# Coordinate Geometry Basics\n\n` + sampleContent,
-  },
-  {
-    id: '7',
-    title: 'সেট তত্ত্ব (Set Theory) One Shot',
-    description:
-      'A complete quick revision of Set Theory concepts in Bengali.',
-    type: 'notes',
-    category: 'Class XI',
-    topic: 'Set Theory',
-    isPremium: false,
-    readTime: '6 min read',
-    date: '2025-06-12',
-    content: setTheoryBengaliContent,
-  },
-  {
-    id: '8',
-    title: 'জটিল সংখ্যা (Complex Numbers) One Shot',
-    description:
-      'Complete WBJEE revision material for Complex Numbers with visual graphs.',
-    type: 'guide',
-    category: 'WBJEE',
-    topic: 'Algebra',
-    isPremium: false,
-    readTime: '10 min read',
-    date: '2025-06-14',
-    content: complexNumbersBengaliContent,
+    date: '2026-06-05',
+    badge: 'Core Unit 4'
   },
 
+  // ── WBJEE & Competitive Engineering Materials
   {
-    id: 'wbjee_alg',
-    title: 'বীজগণিত (Algebra) One Shot',
-    description: 'Complete WBJEE revision material for Algebra including Quadratic Equations, AP & GP, and Logarithms.',
+    id: 'wbjee-complex',
+    title: 'জটিল সংখ্যা (Complex Numbers & Argand Plane) One Shot',
+    description: 'Complete WBJEE revision material for Complex Numbers, Cube Roots of Unity, and Locus with visual function plots.',
     type: 'guide',
-    category: 'WBJEE',
+    category: 'WBJEE & Competitive',
     topic: 'Algebra',
     isPremium: false,
-    readTime: '15 min read',
-    date: '2025-06-15',
-    content: algebraBengaliContent,
+    readTime: '14 min read',
+    date: '2026-06-06',
+    badge: 'WBJEE Visual'
   },
   {
-    id: 'wbjee_trig',
-    title: 'ত্রিকোণমিতি (Trigonometry) One Shot',
-    description: 'Complete WBJEE revision material for Trigonometry including Compound Angles and Equations.',
-    type: 'guide',
-    category: 'WBJEE',
-    topic: 'Trigonometry',
-    isPremium: false,
-    readTime: '12 min read',
-    date: '2025-06-16',
-    content: trigonometryBengaliContent,
-  },
-  {
-    id: 'wbjee_coord',
+    id: 'wbjee-coord',
     title: 'স্থানাঙ্ক জ্যামিতি (Coordinate Geometry) One Shot',
-    description: 'Complete WBJEE revision material for Coordinate Geometry including Straight Lines and Circles.',
+    description: 'Complete WBJEE revision for Straight Lines, Circles, and Parabola with shortcut formulas and angle tests.',
     type: 'guide',
-    category: 'WBJEE',
+    category: 'WBJEE & Competitive',
     topic: 'Coordinate Geometry',
     isPremium: false,
     readTime: '18 min read',
-    date: '2025-06-17',
-    content: coordinateGeometryBengaliContent,
+    date: '2026-06-07'
   },
   {
-    id: 'wbjee_calc',
-    title: 'ক্যালকুলাস (Calculus) One Shot',
-    description: 'Complete WBJEE revision material for Calculus including Limits, Continuity, and Differentiability.',
+    id: 'wbjee-algebra',
+    title: 'বীজগণিত (Algebra - Quadratic Equations & Progressions)',
+    description: 'Complete WBJEE revision for Quadratic Equations, AP & GP Progressions, and Logarithmic Inequalities.',
     type: 'guide',
-    category: 'WBJEE',
-    topic: 'Calculus',
-    isPremium: false,
-    readTime: '14 min read',
-    date: '2025-06-18',
-    content: calculusBengaliContent,
-  },
-  {
-    id: 'wbjee_vec3d',
-    title: 'ভেক্টর ও 3D জ্যামিতি (Vectors & 3D Geometry) One Shot',
-    description: 'Complete WBJEE revision material for Vectors and 3D Geometry.',
-    type: 'guide',
-    category: 'WBJEE',
-    topic: 'Vectors & 3D Geometry',
-    isPremium: false,
-    readTime: '10 min read',
-    date: '2025-06-19',
-    content: vectors3DBengaliContent,
-  },
-  {
-    id: 'wbjee_prob',
-    title: 'সম্ভাবনা ও পরিসংখ্যান (Probability & Statistics) One Shot',
-    description: 'Complete WBJEE revision material for Probability and Statistics.',
-    type: 'guide',
-    category: 'WBJEE',
-    topic: 'Probability & Statistics',
-    isPremium: false,
-    readTime: '12 min read',
-    date: '2025-06-20',
-    content: probabilityBengaliContent,
-  },
-  {
-    id: 'wbjee_matdet',
-    title: 'ম্যাট্রিক্স ও নির্ণায়ক (Matrices & Determinants) One Shot',
-    description: 'Complete WBJEE revision material for Matrices and Determinants.',
-    type: 'guide',
-    category: 'WBJEE',
-    topic: 'Matrices & Determinants',
-    isPremium: false,
-    readTime: '10 min read',
-    date: '2025-06-21',
-    content: matricesBengaliContent,
-  },
-  {
-    id: 'wbjee_pnc',
-    title: 'বিন্যাস ও সমবায় (Permutations & Combinations) One Shot',
-    description: 'Complete WBJEE revision material for Permutations and Combinations.',
-    type: 'guide',
-    category: 'WBJEE',
-    topic: 'Permutations & Combinations',
-    isPremium: false,
-    readTime: '10 min read',
-    date: '2025-06-22',
-    content: permutationsBengaliContent,
-  },
-  {
-    id: 'wbjee_diffint',
-    title: 'অন্তরকলন ও সমাকলন (Differentiation & Integration) One Shot',
-    description: 'Complete WBJEE revision material for Differentiation and Integration.',
-    type: 'guide',
-    category: 'WBJEE',
-    topic: 'Differentiation & Integration',
+    category: 'WBJEE & Competitive',
+    topic: 'Algebra',
     isPremium: false,
     readTime: '15 min read',
-    date: '2025-06-23',
-    content: integrationBengaliContent,
-  }
+    date: '2026-06-08'
+  },
+  {
+    id: 'wbjee-vec3d',
+    title: 'ভেক্টর ও 3D জ্যামিতি (Vectors & 3D Lines/Planes)',
+    description: 'Complete WBJEE high-yield summary for Dot/Cross Products, Direction Cosines, and Distance of Lines.',
+    type: 'guide',
+    category: 'WBJEE & Competitive',
+    topic: 'Vectors & 3D',
+    isPremium: false,
+    readTime: '12 min read',
+    date: '2026-06-09'
+  },
 
+  // ── Class 10 (Madhyamik) Special Materials
+  {
+    id: 'madhyamik-capsule',
+    title: '📘 মাধ্যমিক গণিত স্পেশাল ক্যাপসুল: দ্বিঘাত সমীকরণ ও উপপাদ্য',
+    description: 'WBBSE Class 10 Madhyamik: একচলবিশিষ্ট দ্বিঘাত সমীকরণ, শ্রীধর আচার্যের সূত্র এবং জ্যামিতিক উপপাদ্যের স্পেশাল সংকলন।',
+    type: 'notes',
+    category: 'WB Class 10 (Madhyamik)',
+    topic: 'Madhyamik Foundation',
+    isPremium: false,
+    readTime: '12 min read',
+    date: '2026-06-10',
+    badge: 'Madhyamik 2026'
+  },
+
+  // ── B.Sc Mathematics Honours Materials
+  {
+    id: 'bsc-real-analysis',
+    title: '🎓 B.Sc Mathematics Honours: Real Analysis & Point Set Topology',
+    description: 'Axioms of Real Field, Completeness, Archimedean Property, Bolzano-Weierstrass Theorem, and Cauchy Sequences.',
+    type: 'article',
+    category: 'B.Sc Mathematics Honours',
+    topic: 'Real Analysis',
+    isPremium: false,
+    readTime: '22 min read',
+    date: '2026-06-11',
+    badge: 'UG Honours'
+  },
+
+  // ── General & Class 11 Foundation
+  {
+    id: 'gen-geometry-theorems',
+    title: 'Geometry & Coordinate Theorems Summary',
+    description: 'Quick reference sheet of all fundamental geometry theorems for competitive examinations.',
+    type: 'notes',
+    category: 'Class 11 Foundation',
+    topic: 'Geometry',
+    isPremium: false,
+    readTime: '8 min read',
+    date: '2026-06-12'
+  }
 ];
+
+// Attach content dynamically to materials
+materials.forEach((m) => {
+  if (m.id === 'wb12-s3-vault') m.content = wb12Sem3FormulaVaultContent;
+  else if (m.id === 'wb12-s3-unit1') m.content = wb12Sem3RelationsContent;
+  else if (m.id === 'wb12-s3-unit2') m.content = wb12Sem3AlgebraContent;
+  else if (m.id === 'wb12-s3-unit3') m.content = wb12Sem3CalculusContent;
+  else if (m.id === 'wb12-s3-unit4') m.content = wb12Sem3ProbabilityContent;
+  else if (m.id === 'wbjee-complex') m.content = complexNumbersBengaliContent;
+  else if (m.id === 'wbjee-coord') m.content = coordinateGeometryBengaliContent;
+  else if (m.id === 'wbjee-algebra') m.content = algebraBengaliContent;
+  else if (m.id === 'wbjee-vec3d') m.content = vectors3DBengaliContent;
+  else if (m.id === 'madhyamik-capsule') m.content = madhyamikQuadraticGeometryContent;
+  else if (m.id === 'bsc-real-analysis') m.content = bscHonoursRealAnalysisContent;
+  else m.content = `# ${m.title}\n\n` + sampleContent;
+});
 
 // ── Helpers ─────────────────────────────────────────────────────────────────────
 
 const getIcon = (type: MaterialType) => {
   switch (type) {
     case 'article':
-      return <FileText size={22} />;
+      return <BookOpen size={20} />;
     case 'guide':
-      return <BookOpen size={22} />;
+      return <FileText size={20} />;
     case 'notes':
-      return <FileText size={22} />;
+      return <Award size={20} />;
   }
 };
 
 const getTypeColor = (type: MaterialType) => {
   switch (type) {
     case 'article':
-      return 'text-blue-400 bg-blue-400/10 border-blue-400/20';
+      return 'text-blue-400 bg-blue-500/10 border-blue-500/20';
     case 'guide':
-      return 'text-emerald-400 bg-emerald-400/10 border-emerald-400/20';
+      return 'text-brand-gold bg-brand-gold/10 border-brand-gold/25';
     case 'notes':
-      return 'text-amber-400 bg-amber-400/10 border-amber-400/20';
+      return 'text-amber-400 bg-amber-500/10 border-amber-500/20';
   }
 };
 
-const getTypeLabel = (type: MaterialType) => {
-  switch (type) {
-    case 'article':
-      return 'Article';
-    case 'guide':
-      return 'Guide';
-    case 'notes':
-      return 'Notes';
-  }
+const handleDownloadPDF = (material: Material) => {
+  exportStudyMaterialPDF(material);
 };
-
-// ── Unique topics from materials ────────────────────────────────────────────────
-
-const allTopics = [...new Set(materials.map((m) => m.topic))];
 
 // ── Sub-components ──────────────────────────────────────────────────────────────
 
@@ -839,7 +673,7 @@ const ScrollToTopButton: React.FC = () => {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 600);
+    const onScroll = () => setVisible(window.scrollY > 500);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -852,7 +686,7 @@ const ScrollToTopButton: React.FC = () => {
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.8 }}
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-      className="fixed bottom-8 right-8 z-50 p-3 bg-brand-pink hover:bg-brand-light text-white rounded-full shadow-lg shadow-brand-pink/30 transition-colors"
+      className="fixed bottom-8 right-8 z-50 p-3 bg-brand-gold text-dark-950 rounded-full shadow-lg shadow-brand-gold/20 hover:scale-105 transition-transform cursor-pointer"
       aria-label="Scroll to top"
     >
       <ChevronUp size={22} />
@@ -860,23 +694,23 @@ const ScrollToTopButton: React.FC = () => {
   );
 };
 
-/** CSS-based watermark overlay — much lighter than 150 DOM nodes */
+/** CSS-based watermark overlay for lecture notes */
 const WatermarkOverlay: React.FC = () => (
   <div
-    className="absolute inset-0 pointer-events-none z-50 overflow-hidden select-none"
+    className="absolute inset-0 pointer-events-none z-0 overflow-hidden select-none"
     aria-hidden="true"
     style={{
       backgroundImage: `url("data:image/svg+xml;utf8,${encodeURIComponent(
         `<svg xmlns='http://www.w3.org/2000/svg' width='600' height='400'>
           <g transform='rotate(-30, 300, 200)'>
             <text x='50%' y='45%' dominant-baseline='middle' text-anchor='middle'
-                  font-size='36' font-family='sans-serif' font-weight='900'
-                  fill='#ffffff' opacity='0.06' letter-spacing='4'>
+                  font-size='32' font-family='sans-serif' font-weight='900'
+                  fill='#d4af37' opacity='0.04' letter-spacing='4'>
               RAJ SIR MATH ACADEMY
             </text>
             <text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle'
-                  font-size='24' font-family='sans-serif' font-weight='bold'
-                  fill='#db2777' opacity='0.08' letter-spacing='6'>
+                  font-size='20' font-family='sans-serif' font-weight='bold'
+                  fill='#ffffff' opacity='0.03' letter-spacing='5'>
               ${CONTACT_INFO.phone}
             </text>
           </g>
@@ -895,7 +729,7 @@ const ReadingProgressBar: React.FC = () => {
 
   return (
     <motion.div
-      className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-brand-pink via-brand-light to-brand-cyan z-[100] origin-left"
+      className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-brand-gold via-yellow-400 to-amber-500 z-[100] origin-left print:hidden"
       style={{ scaleX }}
     />
   );
@@ -911,66 +745,78 @@ interface MaterialCardProps {
 const MaterialCard: React.FC<MaterialCardProps> = ({ material, onSelect }) => (
   <motion.div
     layout
-    initial={{ opacity: 0, y: 20 }}
+    initial={{ opacity: 0, y: 15 }}
     animate={{ opacity: 1, y: 0 }}
-    exit={{ opacity: 0, y: 20 }}
-    transition={{ duration: 0.25 }}
+    exit={{ opacity: 0, y: 15 }}
+    transition={{ duration: 0.2 }}
     onClick={() => onSelect(material)}
-    className="bg-dark-900 rounded-2xl p-6 border border-white/5 hover:border-brand-pink/30 transition-all duration-300 hover:shadow-xl hover:shadow-brand-pink/5 group flex flex-col h-full relative overflow-hidden cursor-pointer"
+    className="bg-dark-900 rounded-2xl p-6 border border-white/10 hover:border-brand-gold/45 transition-all duration-300 hover:shadow-xl hover:shadow-brand-gold/10 group flex flex-col h-full relative overflow-hidden cursor-pointer"
     role="button"
     tabIndex={0}
     aria-label={`Read ${material.title}`}
     onKeyDown={(e) => e.key === 'Enter' && onSelect(material)}
   >
+    {/* Ambient Glow */}
+    <div className="absolute top-0 right-0 w-32 h-32 bg-brand-gold/5 rounded-full blur-2xl pointer-events-none group-hover:bg-brand-gold/10 transition-colors"></div>
+
     {material.isPremium && (
-      <div className="absolute top-4 right-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[11px] font-bold px-3 py-1 rounded-full flex items-center gap-1 shadow-lg">
-        <Lock size={11} />
+      <div className="absolute top-4 right-4 bg-gradient-to-r from-amber-500 to-orange-500 text-dark-950 font-bold text-[10px] px-2.5 py-0.5 rounded-full flex items-center gap-1 shadow-md">
+        <Lock size={10} />
         PREMIUM
       </div>
     )}
 
-    <div className="flex items-start gap-4 mb-4">
-      <div
-        className={`p-3 rounded-xl border flex-shrink-0 ${getTypeColor(material.type)}`}
-      >
+    {material.badge && !material.isPremium && (
+      <div className="absolute top-4 right-4 bg-brand-gold/15 text-brand-gold font-serif-royal font-bold text-[10px] px-2.5 py-0.5 rounded-md border border-brand-gold/30">
+        {material.badge}
+      </div>
+    )}
+
+    <div className="flex items-start gap-3.5 mb-4 relative z-10">
+      <div className={`p-2.5 rounded-xl border flex-shrink-0 ${getTypeColor(material.type)}`}>
         {getIcon(material.type)}
       </div>
-      <div className="min-w-0">
+      <div className="min-w-0 pr-12">
         <div className="flex items-center gap-2 mb-1 flex-wrap">
-          <span className="text-[11px] font-bold text-brand-pink uppercase tracking-wider">
+          <span className="text-[11px] font-bold text-brand-gold uppercase tracking-wider">
+            {material.category}
+          </span>
+          <span className="text-slate-500 text-[10px]">•</span>
+          <span className="text-[11px] font-medium text-slate-400">
             {material.topic}
           </span>
-          <span className="text-[11px] font-medium text-slate-600 uppercase tracking-wider hidden sm:inline">
-            {getTypeLabel(material.type)}
-          </span>
         </div>
-        <h3 className="text-lg font-bold text-white group-hover:text-brand-light transition-colors leading-snug pr-12">
+        <h3 className="text-base sm:text-lg font-bold text-white group-hover:text-brand-gold transition-colors leading-snug">
           {material.title}
         </h3>
       </div>
     </div>
 
-    <p className="text-slate-400 text-sm mb-6 flex-grow leading-relaxed line-clamp-3">
+    <p className="text-slate-300 text-xs sm:text-sm mb-6 flex-grow leading-relaxed line-clamp-3 relative z-10">
       {material.description}
     </p>
 
-    <div className="flex items-center justify-between mt-auto pt-4 border-t border-white/5">
-      <span className="text-xs font-mono text-slate-500 bg-dark-950 px-3 py-1.5 rounded-lg border border-white/5 flex items-center gap-1.5">
-        <Clock size={13} /> {material.readTime}
-      </span>
+    <div className="flex items-center justify-between mt-auto pt-4 border-t border-white/10 relative z-10">
+      <div className="flex items-center gap-2">
+        <span className="text-xs font-mono text-slate-400 bg-dark-950 px-2.5 py-1 rounded-lg border border-white/5 flex items-center gap-1.5">
+          <Clock size={12} className="text-brand-gold" /> {material.readTime}
+        </span>
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            handleDownloadPDF(material);
+          }}
+          className="p-1.5 text-slate-400 hover:text-brand-gold hover:bg-white/5 rounded-lg border border-white/5 hover:border-brand-gold/30 transition-all cursor-pointer"
+          title="Download PDF Notes"
+          aria-label="Download PDF"
+        >
+          <Download size={13} />
+        </button>
+      </div>
 
-      <span
-        className={`flex items-center gap-1 text-sm font-bold transition-colors ${
-          material.isPremium
-            ? 'text-slate-400 group-hover:text-amber-400'
-            : 'text-brand-pink group-hover:text-brand-light'
-        }`}
-      >
-        {material.isPremium ? 'Unlock' : 'Read'}
-        <ChevronRight
-          size={16}
-          className="group-hover:translate-x-1 transition-transform"
-        />
+      <span className="flex items-center gap-1 text-xs font-bold text-brand-gold group-hover:text-brand-goldLight transition-colors">
+        Read Full Notes
+        <ChevronRight size={14} className="group-hover:translate-x-1 transition-transform" />
       </span>
     </div>
   </motion.div>
@@ -983,11 +829,9 @@ interface MaterialReaderProps {
   onClose: () => void;
 }
 
-const MaterialReader: React.FC<MaterialReaderProps> = ({
-  material,
-  onClose,
-}) => {
+const MaterialReader: React.FC<MaterialReaderProps> = ({ material, onClose }) => {
   const contentRef = useRef<HTMLDivElement>(null);
+  const [copied, setCopied] = useState(false);
 
   // Keyboard shortcut: Escape to go back
   useEffect(() => {
@@ -998,216 +842,311 @@ const MaterialReader: React.FC<MaterialReaderProps> = ({
     return () => window.removeEventListener('keydown', handleKey);
   }, [onClose]);
 
-  // Prevent right-click on content area only
-  useEffect(() => {
-    const node = contentRef.current;
-    if (!node) return;
-    const handler = (e: MouseEvent) => e.preventDefault();
-    node.addEventListener('contextmenu', handler);
-    return () => node.removeEventListener('contextmenu', handler);
-  }, []);
-
   // Scroll to top on mount
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
 
+  const handlePrint = () => {
+    const inIframe = window.self !== window.top;
+    try {
+      toast('Opening browser print view...', { icon: '🖨️' });
+      window.print();
+      
+      // If user is inside an iframe preview where browser suppresses print dialog, also trigger PDF download
+      if (inIframe) {
+        setTimeout(() => {
+          handleDownloadPDF(material);
+        }, 700);
+      }
+    } catch (err) {
+      console.warn('Print blocked by iframe policy:', err);
+      toast('Direct printing blocked in browser preview frame. Downloading PDF notes...', { icon: '📄', duration: 4000 });
+      handleDownloadPDF(material);
+    }
+  };
+
+  const handleCopyNotes = () => {
+    if (!material.content) return;
+    navigator.clipboard.writeText(material.content);
+    setCopied(true);
+    toast.success('Notes copied to clipboard!');
+    setTimeout(() => setCopied(false), 2500);
+  };
+
+  const whatsappMessage = encodeURIComponent(
+    `Hello Raj Sir, I was reviewing the study notes for "${material.title}" on the portal and had a doubt. Could you please guide me?`
+  );
+
   return (
-    <div className="min-h-screen bg-dark-950 pt-36 pb-20 px-4 sm:px-6 lg:px-8 print:hidden">
+    <div className="min-h-screen bg-dark-950 pt-32 pb-24 px-4 sm:px-6 lg:px-8 print:min-h-0 print:bg-white print:pt-4 print:pb-4 print:px-0">
       <ReadingProgressBar />
       <ScrollToTopButton />
 
-      <div className="max-w-3xl mx-auto">
+      <div className="max-w-4xl mx-auto">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35 }}
-          className="mb-8"
+          transition={{ duration: 0.3 }}
+          className="mb-8 print:hidden"
         >
-          <button
-            onClick={onClose}
-            className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors mb-8 group"
-          >
-            <ArrowLeft
-              size={20}
-              className="group-hover:-translate-x-1 transition-transform"
-            />
-            <span>Back to Materials</span>
-          </button>
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <button
+              onClick={onClose}
+              className="flex items-center gap-2 text-slate-400 hover:text-brand-gold transition-colors group cursor-pointer text-sm font-medium"
+            >
+              <ArrowLeft
+                size={18}
+                className="group-hover:-translate-x-1 transition-transform text-brand-gold"
+              />
+              <span>Back to Study Materials</span>
+            </button>
 
-          <div className="mb-8">
-            <div className="flex items-center gap-3 mb-4 flex-wrap">
-              <span className="text-xs font-bold text-brand-pink uppercase tracking-wider px-3 py-1 bg-brand-pink/10 rounded-full">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+              {/* Primary PDF Download Button */}
+              <button
+                onClick={() => handleDownloadPDF(material)}
+                className="px-3.5 py-2 rounded-xl bg-brand-gold hover:bg-brand-goldLight text-dark-950 font-bold text-xs flex items-center gap-2 transition-all cursor-pointer shadow-md shadow-brand-gold/15"
+                title="Download Clean Multi-Page PDF Notes"
+              >
+                <Download size={15} />
+                <span>Download PDF</span>
+              </button>
+
+              {/* Print Button */}
+              <button
+                onClick={handlePrint}
+                className="px-3.5 py-2 rounded-xl bg-dark-900 hover:bg-dark-850 text-slate-200 hover:text-white border border-white/10 hover:border-brand-gold/40 text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer shadow-sm"
+                title="Print Notes via Browser Print Dialog"
+              >
+                <Printer size={15} className="text-brand-gold" />
+                <span>Print Notes</span>
+              </button>
+
+              {/* Copy Notes */}
+              <button
+                onClick={handleCopyNotes}
+                className="px-3 py-2 rounded-xl bg-dark-900 hover:bg-dark-850 text-slate-300 hover:text-white border border-white/10 hover:border-brand-gold/40 text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
+                title="Copy markdown notes to clipboard"
+              >
+                {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
+                <span>{copied ? 'Copied' : 'Copy'}</span>
+              </button>
+
+              {/* WhatsApp Doubt */}
+              <a
+                href={`https://wa.me/${CONTACT_INFO.phone.replace(/[^0-9]/g, '')}?text=${whatsappMessage}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-2 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#25D366] border border-[#25D366]/30 text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer shadow-sm"
+              >
+                <MessageCircle size={15} />
+                <span className="hidden sm:inline">Ask Doubt on WhatsApp</span>
+                <span className="sm:hidden">WhatsApp</span>
+              </a>
+            </div>
+          </div>
+
+          <div className="bg-dark-900 rounded-2xl p-6 sm:p-8 border border-brand-gold/25 relative overflow-hidden mb-8">
+            <div className="flex items-center gap-2.5 mb-3 flex-wrap">
+              <span className="text-xs font-bold text-dark-950 bg-brand-gold px-2.5 py-0.5 rounded-md">
+                {material.category}
+              </span>
+              <span className="text-xs font-semibold text-slate-300 px-2.5 py-0.5 rounded-md bg-dark-800 border border-white/10">
                 {material.topic}
               </span>
-              <span
-                className={`text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border ${getTypeColor(material.type)}`}
-              >
-                {getTypeLabel(material.type)}
-              </span>
-              <span className="text-xs font-medium text-slate-400 flex items-center gap-1">
-                <Clock size={14} />
+              <span className="text-xs text-slate-400 flex items-center gap-1 font-mono">
+                <Clock size={13} className="text-brand-gold" />
                 {material.readTime}
               </span>
-              {material.isPremium && (
-                <span className="text-xs font-bold text-amber-500 flex items-center gap-1 px-2 py-1 bg-amber-500/10 rounded-full">
-                  <Lock size={12} /> Premium
+              {material.badge && (
+                <span className="text-xs text-brand-gold font-bold flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-brand-gold/10 border border-brand-gold/30">
+                  <Sparkles size={12} /> {material.badge}
                 </span>
               )}
             </div>
-            <h1 className="text-3xl md:text-5xl font-display font-bold text-white mb-4 leading-tight">
+
+            <h1 className="text-2xl sm:text-4xl font-serif-royal font-bold text-white mb-3 leading-snug">
               {material.title}
             </h1>
-            <p className="text-lg md:text-xl text-slate-400 leading-relaxed">
+            <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
               {material.description}
             </p>
           </div>
         </motion.div>
 
-        {material.isPremium ? (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-dark-900 border border-brand-pink/20 rounded-2xl p-8 md:p-12 text-center"
-          >
-            <div className="w-20 h-20 bg-gradient-to-br from-brand-pink/20 to-amber-500/20 rounded-2xl flex items-center justify-center mx-auto mb-6">
-              <Sparkles className="text-amber-400" size={36} />
-            </div>
-            <h2 className="text-2xl md:text-3xl font-bold text-white mb-3">
-              Premium Content
-            </h2>
-            <p className="text-slate-400 mb-8 max-w-md mx-auto leading-relaxed">
-              This study material is exclusively available to our premium
-              members. Upgrade your account to access this and many other
-              resources.
-            </p>
-            <button className="px-8 py-3.5 bg-gradient-to-r from-brand-pink to-brand-light hover:opacity-90 text-white font-bold rounded-xl transition-all shadow-lg shadow-brand-pink/20 active:scale-[0.98]">
-              Unlock Premium Access
-            </button>
-          </motion.div>
-        ) : (
-          <motion.div
-            ref={contentRef}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1, duration: 0.4 }}
-            className="bg-dark-900 rounded-3xl p-6 md:p-10 border border-white/5 shadow-2xl select-none relative overflow-hidden"
-          >
-            <WatermarkOverlay />
+        {/* Content Body */}
+        <motion.div
+          ref={contentRef}
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1, duration: 0.35 }}
+          className="bg-dark-900 rounded-3xl p-6 sm:p-10 border border-white/10 shadow-2xl relative overflow-hidden print:bg-white print:text-black print:p-0 print:border-none print:shadow-none"
+        >
+          <WatermarkOverlay />
 
-            <div className="prose prose-invert prose-pink max-w-none prose-headings:font-display prose-headings:font-bold prose-a:text-brand-pink hover:prose-a:text-brand-light prose-blockquote:border-l-brand-pink prose-blockquote:bg-white/5 prose-blockquote:py-1 prose-blockquote:px-4 prose-blockquote:rounded-r-lg prose-img:rounded-xl prose-li:marker:text-brand-pink/60 relative z-10">
-              <ReactMarkdown
-                remarkPlugins={[remarkGfm, remarkMath]}
-                rehypePlugins={[rehypeKatex]}
-                components={{
-                  code({ className, children, ...props }) {
-                    const match = /language-(\w+)/.exec(className || '');
-                    const isBlock =
-                      typeof children === 'string' && children.includes('\n');
+          <div className="prose prose-invert max-w-none prose-headings:font-serif-royal prose-headings:text-white prose-headings:font-bold prose-h1:text-2xl prose-h2:text-xl prose-h3:text-lg prose-a:text-brand-gold prose-blockquote:border-l-brand-gold prose-blockquote:bg-brand-gold/5 prose-blockquote:text-slate-200 prose-blockquote:py-2 prose-blockquote:px-4 prose-blockquote:rounded-r-lg prose-li:marker:text-brand-gold relative z-10 print:prose-neutral">
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm, remarkMath]}
+              rehypePlugins={[rehypeKatex]}
+              components={{
+                code({ className, children, ...props }) {
+                  const match = /language-(\w+)/.exec(className || '');
+                  const isBlock = typeof children === 'string' && children.includes('\n');
 
-                    if (match?.[1] === 'mathplot') {
-                      return (
-                        <MathPlot
-                          config={String(children).replace(/\n$/, '')}
-                        />
-                      );
-                    }
+                  if (match?.[1] === 'mathplot') {
+                    return <MathPlot config={String(children).replace(/\n$/, '')} />;
+                  }
 
-                    if (isBlock || match) {
-                      return (
-                        <code className={className} {...props}>
-                          {children}
-                        </code>
-                      );
-                    }
-
-                    // Inline code
+                  if (isBlock || match) {
                     return (
-                      <code
-                        className="bg-white/10 text-brand-light px-1.5 py-0.5 rounded text-sm font-mono"
-                        {...props}
-                      >
+                      <code className={className} {...props}>
                         {children}
                       </code>
                     );
-                  },
-                }}
-              >
-                {material.content}
-              </ReactMarkdown>
-            </div>
+                  }
 
-            <div className="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4 relative z-10">
-              <p className="text-sm text-slate-500 text-center sm:text-left">
-                © {new Date().getFullYear()} Raj Sir Math Academy. All rights
-                reserved.
-              </p>
+                  return (
+                    <code
+                      className="bg-brand-gold/10 text-brand-gold px-1.5 py-0.5 rounded text-sm font-mono border border-brand-gold/20"
+                      {...props}
+                    >
+                      {children}
+                    </code>
+                  );
+                },
+              }}
+            >
+              {material.content || ''}
+            </ReactMarkdown>
+          </div>
+
+          <div className="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4 relative z-10 print:hidden">
+            <div className="text-xs text-slate-400 text-center sm:text-left flex items-center gap-1.5">
+              <CheckCircle2 size={14} className="text-brand-gold" />
+              <span>Prepared for Raj Sir Math Academy students • Updated for 2026 Curriculum</span>
+            </div>
+            
+            <div className="flex items-center gap-3 flex-wrap">
               <button
-                onClick={() =>
-                  window.scrollTo({ top: 0, behavior: 'smooth' })
-                }
-                className="text-sm text-brand-pink hover:text-brand-light transition-colors flex items-center gap-1"
+                onClick={() => handleDownloadPDF(material)}
+                className="px-3.5 py-1.5 bg-brand-gold hover:bg-brand-goldLight text-dark-950 font-bold rounded-lg text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
+              >
+                <Download size={13} />
+                <span>Save PDF</span>
+              </button>
+
+              <button
+                onClick={handlePrint}
+                className="px-3.5 py-1.5 bg-dark-850 hover:bg-dark-800 text-slate-200 border border-white/10 hover:border-brand-gold/40 rounded-lg text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <Printer size={13} className="text-brand-gold" />
+                <span>Print</span>
+              </button>
+
+              <button
+                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                className="text-xs text-brand-gold hover:text-brand-goldLight font-bold uppercase tracking-wider transition-colors flex items-center gap-1 cursor-pointer ml-1"
               >
                 <ChevronUp size={16} />
-                Back to top
+                Back to Top
               </button>
             </div>
-          </motion.div>
-        )}
+          </div>
+        </motion.div>
       </div>
     </div>
   );
 };
 
-// ── Main Component ──────────────────────────────────────────────────────────────
+// ── Folder Accordions ───────────────────────────────────────────────────────────
 
-// ── Folder View Components ──────────────────────────────────────────────────────
+const TopicAccordion = ({
+  topic,
+  materials,
+  onSelect,
+}: {
+  topic: string;
+  materials: Material[];
+  onSelect: (m: Material) => void;
+}) => {
+  const [isOpen, setIsOpen] = useState(true);
 
-const handleDownloadPDF = (material: Material) => {
-  const doc = new jsPDF();
-  doc.setFontSize(16);
-  doc.text(material.title, 10, 20);
-  doc.setFontSize(12);
-  doc.text(`Topic: ${material.topic} | Type: ${material.type}`, 10, 30);
-  doc.setFontSize(10);
-  
-  // Very basic text extraction for PDF
-  const textLines = doc.splitTextToSize(material.content.replace(/[#*`]/g, ''), 180);
-  doc.text(textLines, 10, 40);
-  
-  doc.save(`${material.title.replace(/\s+/g, '_')}.pdf`);
-};
-
-const TopicAccordion = ({ topic, materials, onSelect }: { topic: string, materials: Material[], onSelect: (m: Material) => void }) => {
-  const [isOpen, setIsOpen] = useState(false);
   return (
     <div className="mb-2">
-      <button onClick={() => setIsOpen(!isOpen)} className="flex items-center gap-3 w-full p-3 bg-dark-800/50 rounded-lg border border-white/5 hover:border-brand-cyan/30 transition-colors">
-        {isOpen ? <FolderOpen size={18} className="text-brand-cyan" /> : <Folder size={18} className="text-brand-cyan" />}
-        <span className="text-md font-semibold text-slate-200">{topic}</span>
-        <ChevronDown size={16} className={`ml-auto transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="flex items-center gap-3 w-full p-3.5 bg-dark-950/80 rounded-xl border border-white/5 hover:border-brand-gold/30 transition-all cursor-pointer text-left"
+      >
+        {isOpen ? (
+          <FolderOpen size={18} className="text-brand-gold" />
+        ) : (
+          <Folder size={18} className="text-brand-gold" />
+        )}
+        <span className="text-sm font-bold text-slate-200">{topic}</span>
+        <span className="text-[11px] px-2 py-0.5 rounded-full bg-dark-900 text-slate-400 font-mono ml-1">
+          {materials.length} {materials.length === 1 ? 'file' : 'files'}
+        </span>
+        <ChevronDown
+          size={16}
+          className={`ml-auto text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+        />
       </button>
+
       <AnimatePresence>
         {isOpen && (
-          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-            <div className="pl-6 pr-2 py-3 space-y-3 border-l-2 border-dark-800 ml-4 mt-2">
-              {materials.map(mat => (
-                <div key={mat.id} className="flex items-center justify-between p-3 bg-dark-900 rounded-lg border border-white/5 hover:border-white/20 transition-colors group">
-                  <div className="flex items-center gap-3 cursor-pointer flex-1" onClick={() => onSelect(mat)}>
-                    <FileText size={16} className="text-slate-400 group-hover:text-brand-light" />
-                    <div>
-                      <h4 className="text-sm font-medium text-slate-200 group-hover:text-white transition-colors">{mat.title}</h4>
-                      <div className="flex items-center gap-2 mt-1">
-                        {mat.isPremium && <span className="text-[10px] font-bold text-amber-500 bg-amber-500/10 px-1.5 py-0.5 rounded flex items-center gap-1"><Lock size={10} /> Premium</span>}
-                        <span className="text-[10px] text-slate-500">{mat.readTime}</span>
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="overflow-hidden"
+          >
+            <div className="pl-4 sm:pl-6 pr-2 py-3 space-y-2.5 border-l-2 border-brand-gold/20 ml-4 mt-2">
+              {materials.map((mat) => (
+                <div
+                  key={mat.id}
+                  className="flex items-center justify-between p-3.5 bg-dark-900 rounded-xl border border-white/5 hover:border-brand-gold/30 transition-all group gap-3"
+                >
+                  <div
+                    className="flex items-start gap-3 cursor-pointer flex-1 min-w-0"
+                    onClick={() => onSelect(mat)}
+                  >
+                    <FileText
+                      size={18}
+                      className="text-brand-gold flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform"
+                    />
+                    <div className="min-w-0">
+                      <h4 className="text-sm font-bold text-slate-200 group-hover:text-brand-gold transition-colors truncate">
+                        {mat.title}
+                      </h4>
+                      <div className="flex items-center gap-2 mt-1 flex-wrap">
+                        {mat.badge && (
+                          <span className="text-[10px] font-bold text-brand-gold bg-brand-gold/10 border border-brand-gold/25 px-1.5 py-0.2 rounded">
+                            {mat.badge}
+                          </span>
+                        )}
+                        <span className="text-[11px] text-slate-400 font-mono">
+                          {mat.readTime}
+                        </span>
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <button onClick={() => onSelect(mat)} className="px-3 py-1.5 text-xs font-medium bg-brand-pink/10 text-brand-pink hover:bg-brand-pink/20 rounded-md transition-colors">
+
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <button
+                      onClick={() => onSelect(mat)}
+                      className="px-3 py-1.5 text-xs font-bold bg-brand-gold text-dark-950 hover:bg-brand-goldLight rounded-lg transition-colors cursor-pointer"
+                    >
                       Read
                     </button>
-                    <button onClick={(e) => { e.stopPropagation(); handleDownloadPDF(mat); }} className="p-1.5 text-slate-400 hover:text-brand-cyan hover:bg-brand-cyan/10 rounded-md transition-colors" title="Download PDF">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDownloadPDF(mat);
+                      }}
+                      className="p-1.5 text-slate-400 hover:text-brand-gold hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
+                      title="Download PDF"
+                    >
                       <Download size={16} />
                     </button>
                   </div>
@@ -1219,23 +1158,61 @@ const TopicAccordion = ({ topic, materials, onSelect }: { topic: string, materia
       </AnimatePresence>
     </div>
   );
-}
+};
 
-const FolderAccordion = ({ category, topics, onSelect }: { category: string, topics: Record<string, Material[]>, onSelect: (m: Material) => void }) => {
-  const [isOpen, setIsOpen] = useState(false);
+const FolderAccordion = ({
+  category,
+  topics,
+  onSelect,
+}: {
+  category: string;
+  topics: Record<string, Material[]>;
+  onSelect: (m: Material) => void;
+}) => {
+  const [isOpen, setIsOpen] = useState(true);
+  const totalInCategory = Object.values(topics).reduce((acc, curr) => acc + curr.length, 0);
+
   return (
-    <div className="mb-4">
-      <button onClick={() => setIsOpen(!isOpen)} className="flex items-center gap-3 w-full p-4 bg-dark-900 rounded-xl border border-white/5 hover:border-brand-pink/30 transition-colors">
-        {isOpen ? <FolderOpen className="text-brand-pink" /> : <Folder className="text-brand-pink" />}
-        <span className="text-lg font-bold text-white">{category}</span>
-        <ChevronDown className={`ml-auto transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+    <div className="mb-5">
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="flex items-center gap-3.5 w-full p-4.5 bg-dark-900 rounded-2xl border border-white/10 hover:border-brand-gold/40 transition-all cursor-pointer"
+      >
+        {isOpen ? (
+          <FolderOpen className="text-brand-gold" size={22} />
+        ) : (
+          <Folder className="text-brand-gold" size={22} />
+        )}
+        <div className="text-left">
+          <span className="text-base sm:text-lg font-serif-royal font-bold text-white block">
+            {category}
+          </span>
+          <span className="text-xs text-slate-400 font-medium">
+            {totalInCategory} study items available
+          </span>
+        </div>
+        <ChevronDown
+          className={`ml-auto text-brand-gold transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
+          size={18}
+        />
       </button>
+
       <AnimatePresence>
         {isOpen && (
-          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-            <div className="pl-6 pr-2 py-4 space-y-4 border-l-2 border-dark-800 ml-6 mt-2">
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="overflow-hidden"
+          >
+            <div className="pl-3 sm:pl-6 pr-1 py-4 space-y-3 border-l-2 border-brand-gold/25 ml-6 mt-2">
               {Object.entries(topics).map(([topic, mats]) => (
-                <TopicAccordion key={topic} topic={topic} materials={mats} onSelect={onSelect} />
+                <TopicAccordion
+                  key={topic}
+                  topic={topic}
+                  materials={mats}
+                  onSelect={onSelect}
+                />
               ))}
             </div>
           </motion.div>
@@ -1243,18 +1220,34 @@ const FolderAccordion = ({ category, topics, onSelect }: { category: string, top
       </AnimatePresence>
     </div>
   );
-}
+};
+
+// ── Main Component ──────────────────────────────────────────────────────────────
 
 export const StudyMaterials: React.FC = () => {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState<string>('all');
   const [activeFilter, setActiveFilter] = useState<FilterType>('all');
   const [activeTopic, setActiveTopic] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'folder' | 'grid'>('folder');
-  const [selectedMaterial, setSelectedMaterial] = useState<Material | null>(
-    null
-  );
+  const [selectedMaterial, setSelectedMaterial] = useState<Material | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // Available categories
+  const categories = [
+    { id: 'all', label: 'All Categories (সকল বিভাগ)' },
+    { id: 'WB Class 12 (Third Semester)', label: 'WB Class 12 (Third Semester)' },
+    { id: 'WBJEE & Competitive', label: 'WBJEE & Engineering' },
+    { id: 'WB Class 10 (Madhyamik)', label: 'Class 10 Madhyamik' },
+    { id: 'B.Sc Mathematics Honours', label: 'B.Sc Math Honours' },
+    { id: 'Class 11 Foundation', label: 'Class 11 Foundation' },
+  ];
+
+  // Available topics for pills
+  const allTopics = useMemo(() => {
+    return [...new Set(materials.map((m) => m.topic))];
+  }, []);
 
   // Keyboard shortcut: "/" to focus search
   useEffect(() => {
@@ -1274,17 +1267,21 @@ export const StudyMaterials: React.FC = () => {
       const matchesSearch =
         material.title.toLowerCase().includes(query) ||
         material.topic.toLowerCase().includes(query) ||
+        material.category.toLowerCase().includes(query) ||
         material.description.toLowerCase().includes(query);
+      const matchesCategory =
+        activeCategory === 'all' || material.category === activeCategory;
       const matchesFilter =
         activeFilter === 'all' || material.type === activeFilter;
       const matchesTopic = !activeTopic || material.topic === activeTopic;
-      return matchesSearch && matchesFilter && matchesTopic;
+
+      return matchesSearch && matchesCategory && matchesFilter && matchesTopic;
     });
-  }, [searchQuery, activeFilter, activeTopic]);
+  }, [searchQuery, activeCategory, activeFilter, activeTopic]);
 
   const groupedMaterials = useMemo(() => {
     const groups: Record<string, Record<string, Material[]>> = {};
-    filteredMaterials.forEach(mat => {
+    filteredMaterials.forEach((mat) => {
       if (!groups[mat.category]) groups[mat.category] = {};
       if (!groups[mat.category][mat.topic]) groups[mat.category][mat.topic] = [];
       groups[mat.category][mat.topic].push(mat);
@@ -1322,84 +1319,117 @@ export const StudyMaterials: React.FC = () => {
   const filteredCount = filteredMaterials.length;
 
   return (
-    <div className="min-h-screen bg-dark-950 pt-36 pb-20 px-4 sm:px-6 lg:px-8 print:hidden">
+    <div className="min-h-screen bg-dark-950 pt-32 pb-24 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
+          className="mb-10"
         >
           <button
             onClick={() => navigate('/')}
-            className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors mb-6 group"
+            className="flex items-center gap-2 text-slate-400 hover:text-brand-gold transition-colors mb-6 group cursor-pointer text-sm font-medium"
           >
             <ArrowLeft
-              size={20}
-              className="group-hover:-translate-x-1 transition-transform"
+              size={18}
+              className="group-hover:-translate-x-1 transition-transform text-brand-gold"
             />
             <span>Back to Home</span>
           </button>
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
             <div>
-              <h1 className="text-4xl md:text-5xl font-display font-bold text-white mb-4">
-                Study{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-pink to-brand-light">
-                  Materials
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full academic-badge mb-3">
+                <Sparkles size={13} className="text-brand-gold" />
+                <span className="text-[11px] font-serif-royal font-bold uppercase tracking-wider text-brand-goldLight">
+                  Raj Sir Math Academy • Repository of Wisdom
+                </span>
+              </div>
+              <h1 className="text-3xl sm:text-5xl font-serif-royal font-bold text-white mb-3">
+                Study Materials &{' '}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-gold via-yellow-400 to-amber-500">
+                  Lecture Vault
                 </span>
               </h1>
-              <p className="text-slate-400 max-w-2xl text-lg leading-relaxed">
-                Access our comprehensive collection of study notes, guides, and
-                articles to boost your preparation.
+              <p className="text-slate-300 max-w-2xl text-base sm:text-lg leading-relaxed font-light">
+                Comprehensive chapter-by-chapter notes, LaTeX formula cheat sheets, and visual guides tailored for WB Board Class 12 (Semester 3), WBJEE, Madhyamik, and B.Sc Honours.
               </p>
             </div>
-            
-            <div className="flex items-center gap-2 bg-dark-900 p-1 rounded-lg border border-white/10">
+
+            {/* Folder vs Grid Toggle */}
+            <div className="flex items-center gap-2 bg-dark-900 p-1.5 rounded-xl border border-white/10 self-start md:self-auto">
               <button
                 onClick={() => setViewMode('folder')}
-                className={`p-2 rounded-md transition-colors ${viewMode === 'folder' ? 'bg-brand-pink/20 text-brand-pink' : 'text-slate-400 hover:text-white'}`}
-                title="Folder View"
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  viewMode === 'folder'
+                    ? 'bg-brand-gold text-dark-950 shadow-md shadow-brand-gold/20'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+                title="Folder Tree View"
               >
-                <ListTree size={20} />
+                <ListTree size={16} />
+                <span>Tree View</span>
               </button>
               <button
                 onClick={() => setViewMode('grid')}
-                className={`p-2 rounded-md transition-colors ${viewMode === 'grid' ? 'bg-brand-cyan/20 text-brand-cyan' : 'text-slate-400 hover:text-white'}`}
-                title="Grid View"
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  viewMode === 'grid'
+                    ? 'bg-brand-gold text-dark-950 shadow-md shadow-brand-gold/20'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+                title="Grid Cards View"
               >
-                <LayoutGrid size={20} />
+                <LayoutGrid size={16} />
+                <span>Card View</span>
               </button>
             </div>
           </div>
+
+          {/* Category Tabs */}
+          <div className="flex gap-2 overflow-x-auto pb-3 mb-6 no-scrollbar">
+            {categories.map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => setActiveCategory(cat.id)}
+                className={`px-4 py-2 rounded-xl text-xs font-serif-royal font-bold whitespace-nowrap transition-all border cursor-pointer ${
+                  activeCategory === cat.id
+                    ? 'bg-brand-gold text-dark-950 border-brand-gold shadow-[0_0_15px_rgba(212,175,55,0.25)]'
+                    : 'bg-dark-900 text-slate-300 border-white/10 hover:border-brand-gold/40 hover:text-white'
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
         </motion.div>
 
-        {/* Search & Filters */}
+        {/* Search & Topic Filters */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="space-y-4 mb-10"
+          className="space-y-4 mb-8"
         >
-          {/* Search + Type filters row */}
           <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
+            {/* Search Bar */}
             <div className="relative w-full md:w-96">
               <Search
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
-                size={20}
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                size={18}
               />
               <input
                 ref={searchInputRef}
                 type="text"
-                placeholder='Search materials... (Press "/" to focus)'
+                placeholder='Search topics, formulas, chapters... (Press "/")'
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-dark-900 border border-white/10 rounded-xl py-3 pl-12 pr-10 text-white placeholder:text-slate-500 focus:ring-2 focus:ring-brand-pink/50 focus:border-brand-pink outline-none transition-all shadow-inner"
+                className="w-full bg-dark-900 border border-white/10 rounded-xl py-3 pl-11 pr-10 text-white placeholder:text-slate-500 focus:ring-2 focus:ring-brand-gold/50 focus:border-brand-gold outline-none transition-all text-sm"
               />
               {searchQuery && (
                 <button
                   onClick={clearSearch}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white transition-colors p-1"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors p-1 cursor-pointer"
                   aria-label="Clear search"
                 >
                   <X size={16} />
@@ -1407,39 +1437,34 @@ export const StudyMaterials: React.FC = () => {
               )}
             </div>
 
-            <div className="flex gap-2 overflow-x-auto pb-1 w-full md:w-auto hide-scrollbar">
-              {(['all', 'article', 'guide', 'notes'] as FilterType[]).map(
+            {/* Type Filters */}
+            <div className="flex gap-2 overflow-x-auto pb-1 w-full md:w-auto no-scrollbar">
+              {(['all', 'guide', 'notes', 'article'] as FilterType[]).map(
                 (filter) => (
                   <button
                     key={filter}
                     onClick={() => setActiveFilter(filter)}
-                    className={`px-5 py-2.5 rounded-xl font-medium capitalize whitespace-nowrap transition-all text-sm ${
+                    className={`px-4 py-2 rounded-xl font-serif-royal font-bold capitalize whitespace-nowrap transition-all text-xs border cursor-pointer ${
                       activeFilter === filter
-                        ? 'bg-brand-pink text-white shadow-lg shadow-brand-pink/20'
-                        : 'bg-dark-900 text-slate-400 hover:text-white hover:bg-white/5 border border-white/5'
+                        ? 'bg-brand-gold/15 text-brand-gold border-brand-gold/50'
+                        : 'bg-dark-900 text-slate-400 hover:text-white border-white/10 hover:bg-white/5'
                     }`}
                   >
-                    {filter === 'all' ? (
-                      <span className="flex items-center gap-1.5">
-                        <Filter size={14} /> All
-                      </span>
-                    ) : (
-                      filter
-                    )}
+                    {filter === 'all' ? 'All Formats' : filter}
                   </button>
                 )
               )}
             </div>
           </div>
 
-          {/* Topic chips row */}
-          <div className="flex gap-2 overflow-x-auto pb-1 hide-scrollbar">
+          {/* Topic Chips */}
+          <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
             <button
               onClick={() => setActiveTopic(null)}
-              className={`px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all border ${
+              className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all border cursor-pointer ${
                 activeTopic === null
-                  ? 'bg-brand-cyan/10 text-brand-cyan border-brand-cyan/30'
-                  : 'bg-dark-900 text-slate-500 border-white/5 hover:text-white hover:border-white/10'
+                  ? 'bg-brand-gold/20 text-brand-goldLight border-brand-gold/40'
+                  : 'bg-dark-900 text-slate-400 border-white/5 hover:text-white hover:border-white/20'
               }`}
             >
               All Topics
@@ -1450,10 +1475,10 @@ export const StudyMaterials: React.FC = () => {
                 onClick={() =>
                   setActiveTopic(activeTopic === topic ? null : topic)
                 }
-                className={`px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all border ${
+                className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all border cursor-pointer ${
                   activeTopic === topic
-                    ? 'bg-brand-cyan/10 text-brand-cyan border-brand-cyan/30'
-                    : 'bg-dark-900 text-slate-500 border-white/5 hover:text-white hover:border-white/10'
+                    ? 'bg-brand-gold/20 text-brand-goldLight border-brand-gold/40'
+                    : 'bg-dark-900 text-slate-400 border-white/5 hover:text-white hover:border-white/20'
                 }`}
               >
                 {topic}
@@ -1461,35 +1486,42 @@ export const StudyMaterials: React.FC = () => {
             ))}
           </div>
 
-          {/* Results count */}
-          {(searchQuery || activeFilter !== 'all' || activeTopic) && (
+          {/* Result Count Info */}
+          {(searchQuery || activeCategory !== 'all' || activeFilter !== 'all' || activeTopic) && (
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="text-sm text-slate-500"
+              className="text-xs text-slate-400 font-light"
             >
-              Showing {filteredCount} of {totalCount} materials
+              Showing {filteredCount} of {totalCount} study resources
               {searchQuery && (
                 <>
                   {' '}
-                  for &ldquo;
-                  <span className="text-brand-pink">{searchQuery}</span>&rdquo;
+                  matching &ldquo;
+                  <span className="text-brand-gold font-semibold">{searchQuery}</span>&rdquo;
                 </>
               )}
             </motion.p>
           )}
         </motion.div>
 
-        {/* Materials Display */}
+        {/* Materials Presentation */}
         {viewMode === 'folder' ? (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             className="max-w-4xl mx-auto"
           >
-            {Object.entries(groupedMaterials).map(([category, topics]) => (
-              <FolderAccordion key={category} category={category} topics={topics} onSelect={handleSelectMaterial} />
-            ))}
+            {Object.keys(groupedMaterials).length > 0 ? (
+              Object.entries(groupedMaterials).map(([category, topics]) => (
+                <FolderAccordion
+                  key={category}
+                  category={category}
+                  topics={topics}
+                  onSelect={handleSelectMaterial}
+                />
+              ))
+            ) : null}
           </motion.div>
         ) : (
           <motion.div
@@ -1499,7 +1531,7 @@ export const StudyMaterials: React.FC = () => {
               hidden: { opacity: 0 },
               visible: {
                 opacity: 1,
-                transition: { staggerChildren: 0.06 },
+                transition: { staggerChildren: 0.05 },
               },
             }}
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
@@ -1516,32 +1548,32 @@ export const StudyMaterials: React.FC = () => {
           </motion.div>
         )}
 
-        {/* Empty State */}
+        {/* Empty Search State */}
         {filteredCount === 0 && (
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-center py-20 bg-dark-900 rounded-2xl border border-white/5 mt-6"
+            className="text-center py-20 bg-dark-900 rounded-3xl border border-white/10 mt-6"
           >
-            <div className="w-16 h-16 bg-dark-800 rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <BookOpen size={32} className="text-slate-600" />
+            <div className="w-16 h-16 bg-dark-800 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-white/5">
+              <BookOpen size={30} className="text-slate-500" />
             </div>
-            <h3 className="text-xl font-bold text-white mb-2">
-              No materials found
+            <h3 className="text-lg font-serif-royal font-bold text-white mb-2">
+              No matching study materials found
             </h3>
-            <p className="text-slate-400 mb-6 max-w-md mx-auto">
-              Try adjusting your search or filters to find what you&apos;re
-              looking for.
+            <p className="text-slate-400 mb-6 max-w-md mx-auto text-xs sm:text-sm">
+              Try modifying your search keywords or switching to &ldquo;All Categories&rdquo; to browse our entire lecture repository.
             </p>
             <button
               onClick={() => {
                 setSearchQuery('');
+                setActiveCategory('all');
                 setActiveFilter('all');
                 setActiveTopic(null);
               }}
-              className="px-6 py-2.5 bg-brand-pink/10 text-brand-pink hover:bg-brand-pink/20 rounded-xl font-medium transition-colors text-sm"
+              className="px-6 py-2.5 bg-brand-gold text-dark-950 hover:bg-brand-goldLight rounded-xl font-serif-royal font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer"
             >
-              Clear all filters
+              Clear All Filters
             </button>
           </motion.div>
         )}

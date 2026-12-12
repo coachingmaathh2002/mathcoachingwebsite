@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Course } from '../types';
-import { X, Star, Clock, Users, Award, CheckCircle2, ShieldCheck, ArrowRight, Sparkles, BookOpen, Folder } from 'lucide-react';
+import { X, Star, Clock, Users, Award, CheckCircle2, ShieldCheck, ArrowRight, BookOpen, Folder } from 'lucide-react';
 
 interface CourseModalProps {
   course: Course | null;
@@ -36,46 +36,54 @@ export const CourseModal: React.FC<CourseModalProps> = ({ course, onClose, onEnr
       {/* Modal Card */}
       <div className="relative w-full max-w-2xl bg-dark-900 border border-brand-gold/40 rounded-3xl shadow-[0_25px_60px_rgba(0,0,0,0.9)] overflow-hidden z-10 flex flex-col my-8 max-h-[90vh]">
         {/* Header Poster Banner */}
-        <div className="relative h-48 sm:h-56 w-full overflow-hidden flex-shrink-0">
-          <img 
-            src={course.posterImage || 'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=800&q=80'} 
-            alt={course.title}
-            className="w-full h-full object-cover object-center filter brightness-90 contrast-110"
-          />
+        <div className="relative h-48 sm:h-56 w-full overflow-hidden flex-shrink-0 bg-gradient-to-br from-dark-850 via-dark-900 to-dark-950">
+          {course.posterImage ? (
+            <img
+              src={course.posterImage}
+              alt={course.title}
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover object-center filter brightness-90 contrast-110"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center bg-[radial-gradient(circle_at_30%_20%,rgba(212,175,55,0.16),transparent_60%)]">
+              <span className="font-serif-royal font-black text-5xl text-brand-gold/30 select-none">∑R</span>
+            </div>
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-dark-900 via-dark-900/60 to-transparent" />
 
           {/* Close Button */}
-          <button 
+          <button
             onClick={onClose}
-            className="absolute top-4 right-4 p-2.5 rounded-full bg-dark-950/80 text-slate-300 hover:text-white hover:bg-dark-950 border border-white/10 transition-colors z-20"
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-dark-950/80 text-slate-300 hover:text-white hover:bg-dark-950 border border-white/10 transition-colors z-20 cursor-pointer"
             aria-label="Close modal"
           >
             <X size={18} />
           </button>
 
-          {/* Badge & Category */}
-          <div className="absolute bottom-4 left-6 right-6 flex items-center justify-between gap-2">
-            <span className="px-3.5 py-1 rounded-full text-xs font-bold tracking-wider uppercase bg-dark-950/80 text-brand-gold border border-brand-gold/30">
+          {/* Unboxed Category & Badge Kicker */}
+          <div className="absolute bottom-4 left-6 right-6 flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-[0.14em]">
+            <span className="text-brand-goldLight">
               {course.category}
+              {course.badge ? (
+                <>
+                  <span aria-hidden="true" className="mx-1.5 text-brand-gold/50">·</span>
+                  <span className="text-brand-gold">{course.badge}</span>
+                </>
+              ) : null}
             </span>
-            {course.badge && (
-              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-brand-gold text-dark-950 shadow-lg">
-                <Sparkles size={12} /> {course.badge}
-              </span>
-            )}
           </div>
         </div>
 
         {/* Modal Body Scrollable */}
         <div className="p-6 sm:p-8 overflow-y-auto space-y-6 flex-grow custom-scrollbar">
           <div>
-            <div className="flex items-center gap-3 text-xs text-yellow-400 font-bold mb-2">
+            <div className="flex items-center gap-2.5 text-xs text-brand-gold font-semibold mb-2 tabular-nums">
               <div className="flex items-center gap-1">
-                <Star size={14} className="fill-yellow-400" />
+                <Star size={14} className="fill-brand-gold" />
                 <span>{course.rating || 4.9}</span>
-                <span className="text-slate-400 font-normal">({course.reviewsCount || 200}+ verified student reviews)</span>
+                <span className="text-slate-400 font-normal">({course.reviewsCount || 200}+ verified reviews)</span>
               </div>
-              <span className="text-slate-600">•</span>
+              <span aria-hidden="true" className="text-slate-600">·</span>
               <span className="text-slate-300 font-medium">{course.difficulty || 'All Levels'}</span>
             </div>
 
@@ -94,28 +102,28 @@ export const CourseModal: React.FC<CourseModalProps> = ({ course, onClose, onEnr
             </p>
           </div>
 
-          {/* Highlights Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4 rounded-2xl bg-dark-950/60 border border-white/5 text-xs">
-            <div className="flex items-center gap-2">
-              <Clock size={16} className="text-brand-gold" />
+          {/* Highlights Strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 py-4 border-y border-white/10 text-xs tabular-nums">
+            <div className="flex items-center gap-2.5">
+              <Clock size={16} className="text-brand-gold shrink-0" />
               <div>
-                <p className="text-slate-400 text-[10px]">Duration</p>
+                <p className="text-slate-400 text-[11px]">Duration</p>
                 <p className="text-white font-semibold">{course.duration || course.highlight}</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              <Users size={16} className="text-brand-gold" />
+            <div className="flex items-center gap-2.5">
+              <Users size={16} className="text-brand-gold shrink-0" />
               <div>
-                <p className="text-slate-400 text-[10px]">Enrolled</p>
+                <p className="text-slate-400 text-[11px]">Enrolled</p>
                 <p className="text-white font-semibold">{course.enrolledCount || 500}+ Students</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 col-span-2 sm:col-span-1">
-              <Award size={16} className="text-brand-gold" />
+            <div className="flex items-center gap-2.5 col-span-2 sm:col-span-1">
+              <Award size={16} className="text-brand-gold shrink-0" />
               <div>
-                <p className="text-slate-400 text-[10px]">Lead Mentor</p>
+                <p className="text-slate-400 text-[11px]">Lead Mentor</p>
                 <p className="text-white font-semibold">{course.instructor || 'Raj Sir'}</p>
               </div>
             </div>
@@ -124,15 +132,15 @@ export const CourseModal: React.FC<CourseModalProps> = ({ course, onClose, onEnr
           {/* Syllabus Topics */}
           <div>
             <h3 className="text-sm font-bold uppercase tracking-wider text-white mb-3 flex items-center gap-2">
-              <BookOpen size={16} className="text-brand-gold" /> Syllabus & Key Coverage
+              <BookOpen size={16} className="text-brand-gold" /> Syllabus &amp; Key Coverage
             </h3>
 
             {course.syllabusUnits && course.syllabusUnits.length > 0 ? (
               <div className="space-y-3.5">
                 {course.syllabusUnits.map((unit, uIdx) => (
-                  <div 
-                    key={uIdx} 
-                    className="p-3.5 sm:p-4 rounded-2xl bg-dark-950/70 border border-brand-gold/25 hover:border-brand-gold/45 transition-colors"
+                  <div
+                    key={uIdx}
+                    className="p-4 rounded-2xl bg-dark-950/70 border border-brand-gold/25 hover:border-brand-gold/45 transition-colors"
                   >
                     <div className="flex items-center gap-2 mb-2.5">
                       <Folder size={15} className="text-brand-gold flex-shrink-0" />
@@ -140,7 +148,7 @@ export const CourseModal: React.FC<CourseModalProps> = ({ course, onClose, onEnr
                         {unit.unitTitle}
                       </h4>
                     </div>
-                    <div className="grid sm:grid-cols-2 gap-2 pl-2 sm:pl-3 border-l-2 border-brand-gold/30">
+                    <div className="grid sm:grid-cols-2 gap-2 pl-1">
                       {unit.subtopics.map((sub, sIdx) => (
                         <div key={sIdx} className="flex items-start gap-2 text-xs text-slate-200">
                           <CheckCircle2 size={13} className="text-brand-gold flex-shrink-0 mt-0.5" />
@@ -159,7 +167,7 @@ export const CourseModal: React.FC<CourseModalProps> = ({ course, onClose, onEnr
                   'Shortcut Methods & Time Saving Tricks',
                   'Personalized Doubt Resolution'
                 ]).map((topic, index) => (
-                  <div key={index} className="flex items-start gap-2.5 p-3 rounded-xl bg-dark-950/40 border border-white/5 text-xs text-slate-200">
+                  <div key={index} className="flex items-start gap-2.5 p-3 rounded-xl bg-dark-950/40 border border-white/10 text-xs text-slate-200">
                     <CheckCircle2 size={15} className="text-brand-gold flex-shrink-0 mt-0.5" />
                     <span>{topic}</span>
                   </div>

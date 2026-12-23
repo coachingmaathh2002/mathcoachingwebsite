@@ -1,5 +1,6 @@
 import React from 'react';
-import { UserCheck, BookOpen, Users, Trophy } from 'lucide-react';
+import { UserCheck, BookOpen, Users, Trophy, Award, MapPin } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 
 export const About: React.FC = () => {
   return (
@@ -98,41 +99,47 @@ export const About: React.FC = () => {
 
           {/* Right Column: Mentor Card (Single Elevation) */}
           <div className="lg:col-span-5 flex justify-center">
-            <div className="w-full max-w-sm rounded-3xl bg-dark-950 p-7 border border-brand-gold/30 shadow-[0_20px_50px_rgba(0,0,0,0.6)] text-center relative overflow-hidden">
-              <div className="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-br from-brand-gold via-yellow-500 to-brand-goldDark p-0.5 shadow-[0_0_24px_rgba(212,175,55,0.3)]">
-                <div className="w-full h-full rounded-full bg-dark-950 flex flex-col items-center justify-center">
-                  <span className="font-serif-royal font-black text-2xl text-transparent bg-clip-text bg-accent-gradient">
-                    ∑R
-                  </span>
-                  <span className="text-[10px] font-bold text-brand-gold tracking-widest uppercase tabular-nums">
-                    2009
-                  </span>
-                </div>
+            <div className="w-full max-w-sm rounded-3xl bg-dark-950 p-7 sm:p-8 border border-brand-gold/30 shadow-[0_20px_50px_rgba(0,0,0,0.6)] text-center relative overflow-hidden">
+              <div className="w-24 h-24 mx-auto mb-5 rounded-2xl bg-dark-900 border border-brand-gold/30 flex items-center justify-center shadow-[0_12px_28px_rgba(0,0,0,0.45)]">
+                <BrandLogo size={64} />
               </div>
 
-              <h3 className="text-xl font-serif-royal font-bold text-white mb-1">
+              <h3 className="text-2xl font-serif-royal font-bold text-white mb-1">
                 Raj Sir
               </h3>
-              <p className="text-xs font-semibold text-brand-gold tracking-wider uppercase mb-2">
-                Chief Academic Mentor &amp; Founder
+              <p className="text-xs font-semibold text-brand-gold tracking-[0.12em] uppercase mb-3">
+                Founder &amp; Chief Mentor
               </p>
 
-              <p className="text-xs text-slate-400 font-medium mb-5 tabular-nums">
-                M.Sc Mathematics <span aria-hidden="true" className="mx-1.5 text-brand-gold/40">·</span> 15+ Years Experience
+              <p className="text-xs text-slate-300 font-medium mb-2 tabular-nums">
+                M.Sc Mathematics (Gold Medalist)
+                <span aria-hidden="true" className="mx-1.5 text-brand-gold/50">·</span>
+                Est. 2009
               </p>
 
-              <p className="text-xs text-slate-300 font-bengali leading-relaxed mb-6">
-                পশ্চিমবঙ্গের হাজার হাজার ছাত্রছাত্রীদের গণিতের ভয় দূর করে সফল ইঞ্জিনিয়ারিং ও বোর্ড ফলাফলের রূপকার।
+              <div className="flex items-center justify-center gap-4 text-[11px] text-slate-400 mb-5">
+                <span className="inline-flex items-center gap-1">
+                  <Award size={12} className="text-brand-gold shrink-0" />
+                  <span>15+ Yrs Teaching</span>
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <MapPin size={12} className="text-brand-gold shrink-0" />
+                  <span>Kolkata, WB</span>
+                </span>
+              </div>
+
+              <p className="text-xs sm:text-sm text-slate-300 font-bengali leading-relaxed mb-6">
+                পশ্চিমবঙ্গের হাজার হাজার ছাত্রছাত্রীর গণিতের ভয় দূর করে বোর্ড ও WBJEE সাফল্যের নির্ভরযোগ্য পথপ্রদর্শক।
               </p>
 
-              <div className="pt-4 border-t border-white/10 grid grid-cols-2 gap-4 text-left text-xs tabular-nums">
+              <div className="pt-5 border-t border-white/10 grid grid-cols-2 gap-4 text-left text-xs tabular-nums">
                 <div>
                   <span className="text-[11px] text-slate-400 block">Board Average</span>
-                  <span className="text-base font-bold text-brand-gold">94.8%</span>
+                  <span className="text-lg font-serif-royal font-bold text-brand-gold">94.8%</span>
                 </div>
                 <div>
                   <span className="text-[11px] text-slate-400 block">WBJEE Top Ranks</span>
-                  <span className="text-base font-bold text-white">100+ Students</span>
+                  <span className="text-lg font-serif-royal font-bold text-white">100+</span>
                 </div>
               </div>
             </div>

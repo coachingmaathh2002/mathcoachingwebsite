@@ -1,0 +1,315 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  /* Cohesive 3-Font Luxury Editorial + Bengali System */
+  --font-serif-royal: "Playfair Display", Georgia, serif;
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-academic: "Playfair Display", Georgia, serif;
+  --font-body: "Plus Jakarta Sans", "Noto Sans Bengali", system-ui, sans-serif;
+  --font-bengali: "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif;
+
+  /* Obsidian & Champagne Gold Palette */
+  --color-dark-950: #07090e;
+  --color-dark-900: #0c1017;
+  --color-dark-850: #111722;
+  --color-dark-800: #172030;
+  --color-dark-750: #1e293f;
+  --color-dark-700: #2b3952;
+
+  --color-brand-gold: #d4af37;
+  --color-brand-goldLight: #f0dfa8;
+  --color-brand-goldDark: #a6821c;
+  --color-brand-amber: #d99b26;
+  --color-brand-champagne: #faf5ea;
+  --color-brand-silver: #e2e8f0;
+  --color-brand-glow: #f6e4a6;
+  --color-surface: #0c1017;
+
+  /* Gradients */
+  --background-image-hero-gradient: radial-gradient(ellipse at 50% 0%, #141d2e 0%, #0b0f17 58%, #07090e 100%);
+  --background-image-card-gradient: linear-gradient(155deg, rgba(20, 28, 42, 0.72) 0%, rgba(10, 14, 21, 0.94) 100%);
+  --background-image-card-gold-glow: linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, rgba(12, 16, 23, 0.96) 100%);
+  --background-image-accent-gradient: linear-gradient(135deg, #c9a130 0%, #f3e2a7 52%, #b89020 100%);
+  --background-image-gold-sheen: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.18), transparent);
+
+  /* Animations */
+  --animate-fadeIn: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@layer base {
+  :root {
+    --bg: #07090e;
+    --accent: #d4af37;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background-color: #07090e;
+    color: #f1f5f9;
+    letter-spacing: 0.01em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  h1, h2 {
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: rgba(212, 175, 55, 0.26);
+    color: #faf5ea;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #07090e;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #222d40;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #c9a130;
+  }
+}
+
+/* Luxury Utilities */
+.gold-text-sheen {
+  background: linear-gradient(135deg, #f6e7c3 0%, #d4af37 55%, #f0dfa8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gold-glow {
+  box-shadow: 0 12px 36px -12px rgba(212, 175, 55, 0.2);
+}
+
+.glass-luxury {
+  background: rgba(12, 16, 23, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(212, 175, 55, 0.16);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.glass-nav {
+  background: rgba(7, 9, 14, 0.94);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.16);
+}
+
+.glass-card {
+  background: rgba(17, 23, 34, 0.78);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.academic-badge {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, rgba(212, 175, 55, 0.02) 100%);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+}
+
+.text-glow {
+  text-shadow: 0 0 16px rgba(212, 175, 55, 0.16);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Exam Paper (Ivory Light) Reading Mode — scoped to math routes */
+[data-reading-theme="paper"] {
+  background-color: #faf7f0 !important;
+  background-image: none !important;
+  color: #1c1917 !important;
+}
+
+[data-reading-theme="paper"] .bg-dark-950,
+[data-reading-theme="paper"] .bg-dark-950\/90,
+[data-reading-theme="paper"] .bg-dark-950\/80,
+[data-reading-theme="paper"] .bg-dark-950\/70,
+[data-reading-theme="paper"] .bg-dark-950\/60,
+[data-reading-theme="paper"] .bg-dark-950\/50,
+[data-reading-theme="paper"] .bg-dark-950\/40 {
+  background-color: #f2ede2 !important;
+  color: #1c1917 !important;
+}
+
+[data-reading-theme="paper"] .bg-dark-900,
+[data-reading-theme="paper"] .bg-dark-900\/95,
+[data-reading-theme="paper"] .bg-dark-900\/90,
+[data-reading-theme="paper"] .bg-dark-900\/80,
+[data-reading-theme="paper"] .bg-dark-900\/70,
+[data-reading-theme="paper"] .bg-dark-900\/60,
+[data-reading-theme="paper"] .bg-dark-850,
+[data-reading-theme="paper"] .bg-dark-800 {
+  background-color: #ffffff !important;
+  color: #1c1917 !important;
+  box-shadow: 0 2px 10px rgba(28, 25, 23, 0.05) !important;
+}
+
+[data-reading-theme="paper"] .text-white,
+[data-reading-theme="paper"] .text-slate-100,
+[data-reading-theme="paper"] .text-slate-200 {
+  color: #1c1917 !important;
+}
+
+[data-reading-theme="paper"] .text-slate-300 {
+  color: #3f3a36 !important;
+}
+
+[data-reading-theme="paper"] .text-slate-400,
+[data-reading-theme="paper"] .text-slate-500 {
+  color: #57534e !important;
+}
+
+[data-reading-theme="paper"] .text-brand-gold,
+[data-reading-theme="paper"] .text-brand-goldLight {
+  color: #8f680f !important;
+}
+
+[data-reading-theme="paper"] .bg-brand-gold,
+[data-reading-theme="paper"] .bg-accent-gradient,
+[data-reading-theme="paper"] [class*="from-brand-gold"] {
+  color: #090d14 !important;
+}
+
+[data-reading-theme="paper"] .bg-brand-gold.text-dark-950,
+[data-reading-theme="paper"] .bg-brand-gold .text-dark-950 {
+  color: #090d14 !important;
+}
+
+[data-reading-theme="paper"] .border-white\/5,
+[data-reading-theme="paper"] .border-white\/10,
+[data-reading-theme="paper"] .border-white\/15,
+[data-reading-theme="paper"] .border-white\/20,
+[data-reading-theme="paper"] .border-slate-700,
+[data-reading-theme="paper"] .border-slate-800 {
+  border-color: #d6cfc0 !important;
+}
+
+[data-reading-theme="paper"] .border-brand-gold\/20,
+[data-reading-theme="paper"] .border-brand-gold\/25,
+[data-reading-theme="paper"] .border-brand-gold\/30,
+[data-reading-theme="paper"] .border-brand-gold\/40 {
+  border-color: rgba(160, 118, 22, 0.35) !important;
+}
+
+[data-reading-theme="paper"] input,
+[data-reading-theme="paper"] textarea,
+[data-reading-theme="paper"] select {
+  background-color: #ffffff !important;
+  color: #1c1917 !important;
+  border-color: #cfc6b5 !important;
+}
+
+[data-reading-theme="paper"] input::placeholder,
+[data-reading-theme="paper"] textarea::placeholder {
+  color: #78716c !important;
+}
+
+[data-reading-theme="paper"] .prose,
+[data-reading-theme="paper"] .prose *:not(a),
+[data-reading-theme="paper"] .katex,
+[data-reading-theme="paper"] .katex * {
+  color: #1c1917 !important;
+}
+
+[data-reading-theme="paper"] .prose h1,
+[data-reading-theme="paper"] .prose h2,
+[data-reading-theme="paper"] .prose h3 {
+  color: #111827 !important;
+}
+
+[data-reading-theme="paper"] .prose strong {
+  color: #0c0a09 !important;
+}
+
+[data-reading-theme="paper"] .prose blockquote {
+  background-color: #f4eee1 !important;
+  border-color: #b4861e !important;
+  color: #292524 !important;
+}
+
+[data-reading-theme="paper"] .prose code {
+  background-color: #ebe4d5 !important;
+  color: #7c580b !important;
+}
+
+[data-reading-theme="paper"] .bg-gradient-to-r.from-brand-gold {
+  color: #090d14 !important;
+}
+
+[data-reading-theme="paper"] .bg-clip-text.text-transparent {
+  -webkit-text-fill-color: #8f680f !important;
+  color: #8f680f !important;
+  background-image: none !important;
+}
+
+[data-reading-theme="paper"] .pointer-events-none[class*="blur-"] {
+  opacity: 0 !important;
+}
+
+/* Print Optimization Styles */
+@media print {
+  body, html, #root, main {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    font-family: "Plus Jakarta Sans", "Noto Sans Bengali", sans-serif !important;
+    font-size: 11pt !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  header, nav, footer, .glass-nav, .fixed, .print-hidden, [role="button"], button, a[href*="wa.me"], .pointer-events-none {
+    display: none !important;
+  }
+  .prose, .prose *, .katex, .katex * {
+    color: #0f172a !important;
+    text-shadow: none !important;
+  }
+  .bg-dark-900, .bg-dark-950, .bg-dark-850 {
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+  }
+  @page {
+    margin: 12mm 15mm;
+    size: A4 portrait;
+  }
+}

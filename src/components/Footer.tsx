@@ -1,7 +1,8 @@
 import React from 'react';
-import { Facebook, Instagram, Youtube, MessageCircle, Phone, Mail, MapPin } from 'lucide-react';
+import { Facebook, MessageCircle, Phone, Mail, MapPin } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { CONTACT_INFO } from '../constants';
+import { BrandLogo } from './BrandLogo';
 
 export const Footer: React.FC = () => {
   const navigate = useNavigate();
@@ -18,6 +19,20 @@ export const Footer: React.FC = () => {
     }
   };
 
+  const openCourse = (courseId: string) => {
+    const dispatch = () => {
+      const el = document.getElementById('courses');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+      window.dispatchEvent(new CustomEvent('open-course-modal', { detail: courseId }));
+    };
+    if (window.location.pathname !== '/') {
+      navigate('/');
+      window.setTimeout(dispatch, 150);
+    } else {
+      dispatch();
+    }
+  };
+
   return (
     <footer id="footer" className="bg-dark-950 text-slate-400 py-16 border-t border-brand-gold/20 font-light relative overflow-hidden">
       {/* Background Ambient Radiance */}
@@ -29,18 +44,12 @@ export const Footer: React.FC = () => {
           {/* Brand Presentation */}
           <div className="md:col-span-4">
             <div className="flex items-center gap-3.5 mb-5">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-brand-gold via-yellow-500 to-brand-goldDark p-0.5 shadow-[0_0_20px_rgba(212,175,55,0.4)]">
-                <div className="w-full h-full rounded-[10px] bg-dark-950 flex items-center justify-center">
-                  <span className="font-serif-royal font-black text-lg text-transparent bg-clip-text bg-accent-gradient">
-                    ∑R
-                  </span>
-                </div>
-              </div>
+              <BrandLogo size={42} className="shrink-0" />
               <div>
-                <span className="text-xl font-serif-royal font-bold text-white block">
-                  Raj Sir <span className="text-brand-gold">Academy</span>
+                <span className="text-lg font-serif-royal font-semibold text-white block leading-tight">
+                  Raj Sir <span className="gold-text-sheen">Math Academy</span>
                 </span>
-                <span className="text-[10px] tracking-[0.2em] uppercase font-semibold text-brand-goldLight block">
+                <span className="text-[10px] tracking-[0.18em] uppercase font-medium text-brand-goldLight/80 block mt-0.5">
                   Centre of Mathematical Excellence
                 </span>
               </div>
@@ -50,47 +59,36 @@ export const Footer: React.FC = () => {
               West Bengal's distinguished academy dedicated to transforming mathematics learning into an intuitive, high-scoring discipline for Board, WBJEE, and Honours scholars.
             </p>
 
-            <p className="text-xs font-bengali text-brand-gold mb-6 tracking-wide">
+            <p className="text-xs font-bengali text-brand-goldLight/90 mb-6 tracking-wide">
               "গণিত কোনো ভীতি নয় — গণিত হলো যুক্তির শুদ্ধতম সৌন্দর্য।"
             </p>
 
-            {/* Social Icons */}
-            <div className="flex gap-3">
-              <a 
-                href="https://www.facebook.com/share/17wjL1p9Hw/" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="w-9 h-9 rounded-xl bg-dark-900 border border-white/10 flex items-center justify-center hover:bg-[#1877F2] hover:border-[#1877F2] hover:text-white transition-all duration-300 hover:-translate-y-1 text-slate-300"
+            {/* Social Links — cohesive obsidian & gold aesthetic */}
+            <div className="flex gap-2.5">
+              <a
+                href="https://www.facebook.com/share/17wjL1p9Hw/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-9 h-9 rounded-lg bg-dark-900 border border-white/10 flex items-center justify-center hover:border-brand-gold/50 hover:text-brand-gold hover:bg-dark-850 transition-colors duration-200 text-slate-300"
                 aria-label="Facebook Page"
               >
                 <Facebook size={16} />
               </a>
-              <a 
+              <a
                 href={`https://wa.me/${CONTACT_INFO.phone.replace(/[^0-9]/g, '')}`}
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="w-9 h-9 rounded-xl bg-dark-900 border border-white/10 flex items-center justify-center hover:bg-[#25D366] hover:border-[#25D366] hover:text-white transition-all duration-300 hover:-translate-y-1 text-slate-300"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-9 h-9 rounded-lg bg-dark-900 border border-white/10 flex items-center justify-center hover:border-brand-gold/50 hover:text-brand-gold hover:bg-dark-850 transition-colors duration-200 text-slate-300"
                 aria-label="WhatsApp"
               >
                 <MessageCircle size={16} />
               </a>
-              <a 
-                href="https://instagram.com" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="w-9 h-9 rounded-xl bg-dark-900 border border-white/10 flex items-center justify-center hover:bg-[#E4405F] hover:border-[#E4405F] hover:text-white transition-all duration-300 hover:-translate-y-1 text-slate-300"
-                aria-label="Instagram"
+              <a
+                href={`mailto:${CONTACT_INFO.email}`}
+                className="w-9 h-9 rounded-lg bg-dark-900 border border-white/10 flex items-center justify-center hover:border-brand-gold/50 hover:text-brand-gold hover:bg-dark-850 transition-colors duration-200 text-slate-300"
+                aria-label="Email Academy"
               >
-                <Instagram size={16} />
-              </a>
-              <a 
-                href="https://youtube.com" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="w-9 h-9 rounded-xl bg-dark-900 border border-white/10 flex items-center justify-center hover:bg-[#FF0000] hover:border-[#FF0000] hover:text-white transition-all duration-300 hover:-translate-y-1 text-slate-300"
-                aria-label="YouTube"
-              >
-                <Youtube size={16} />
+                <Mail size={16} />
               </a>
             </div>
           </div>
@@ -141,38 +139,38 @@ export const Footer: React.FC = () => {
             </h4>
             <ul className="space-y-2.5 text-xs">
               <li>
-                <button onClick={() => handleNav('/', '#courses')} className="hover:text-brand-gold hover:translate-x-1 transition-all text-left">
-                  WB Board Class 12 (Third Semester)
+                <button type="button" onClick={() => openCourse('wb-12-s3')} className="hover:text-brand-gold hover:translate-x-1 transition-all text-left cursor-pointer">
+                  WB Board Class 12 (3rd Semester)
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('/', '#courses')} className="hover:text-brand-gold hover:translate-x-1 transition-all text-left">
-                  WBCHSE Class 11 Sem 1 & 2
+                <button type="button" onClick={() => openCourse('wb-12-s3-sprint')} className="hover:text-brand-gold hover:translate-x-1 transition-all text-left cursor-pointer">
+                  WB 3rd Semester MCQ Sprint
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('/', '#courses')} className="hover:text-brand-gold hover:translate-x-1 transition-all text-left">
-                  WBCHSE Class 12 Sem 4
+                <button type="button" onClick={() => openCourse('wbjee')} className="hover:text-brand-gold hover:translate-x-1 transition-all text-left cursor-pointer">
+                  WBJEE Full Maths Mastery
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('/', '#courses')} className="hover:text-brand-gold hover:translate-x-1 transition-all text-left">
-                  WBJEE 2026 Mathematics Sprint
+                <button type="button" onClick={() => openCourse('cbse-10')} className="hover:text-brand-gold hover:translate-x-1 transition-all text-left cursor-pointer">
+                  CBSE Class 8 to 12
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('/', '#courses')} className="hover:text-brand-gold hover:translate-x-1 transition-all text-left">
-                  Madhyamik Class 10 Math
+                <button type="button" onClick={() => openCourse('icse-10')} className="hover:text-brand-gold hover:translate-x-1 transition-all text-left cursor-pointer">
+                  ICSE &amp; ISC Class 8 to 12
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('/', '#courses')} className="hover:text-brand-gold hover:translate-x-1 transition-all text-left">
+                <button type="button" onClick={() => openCourse('fyug-sem1-2')} className="hover:text-brand-gold hover:translate-x-1 transition-all text-left cursor-pointer">
+                  Math Honours FYUG (NEP 2020)
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => openCourse('ug-honours')} className="hover:text-brand-gold hover:translate-x-1 transition-all text-left cursor-pointer">
                   B.Sc Mathematics Honours (UG)
-                </button>
-              </li>
-              <li>
-                <button onClick={() => handleNav('/', '#courses')} className="hover:text-brand-gold hover:translate-x-1 transition-all text-left">
-                  CBSE Class 10 & 12 Boards
                 </button>
               </li>
             </ul>
@@ -202,17 +200,18 @@ export const Footer: React.FC = () => {
               </li>
             </ul>
 
-            <div className="mt-5 p-3 rounded-xl bg-dark-900 border border-brand-gold/20 flex items-center justify-between">
+            <div className="mt-5 p-3 rounded-xl bg-dark-900/90 border border-brand-gold/20 flex items-center justify-between gap-3">
               <div className="text-[11px]">
-                <span className="text-slate-400 block">Instant Admission Desk</span>
-                <span className="text-brand-gold font-bold">Mon - Sun (9am - 9pm)</span>
+                <span className="text-slate-400 block">Admission Desk</span>
+                <span className="text-brand-goldLight font-semibold">Mon – Sun · 9am – 9pm</span>
               </div>
-              <a 
+              <a
                 href={`https://wa.me/${CONTACT_INFO.phone.replace(/[^0-9]/g, '')}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2 rounded-lg bg-brand-gold text-dark-950 font-bold hover:scale-105 transition-transform"
+                className="p-2 rounded-lg bg-dark-850 border border-brand-gold/35 text-brand-gold hover:bg-brand-gold hover:text-dark-950 transition-colors"
                 title="Chat on WhatsApp"
+                aria-label="Chat on WhatsApp"
               >
                 <MessageCircle size={15} />
               </a>

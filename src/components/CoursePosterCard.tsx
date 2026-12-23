@@ -1,16 +1,40 @@
 import React, { useState } from 'react';
 import { Course } from '../types';
-import { Star, Clock, Users, ArrowUpRight, Award, CheckCircle2, Eye } from 'lucide-react';
+import { BookOpen, Calendar, ChevronRight, MessageCircle } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
+import { CONTACT_INFO } from '../constants';
 
 interface CoursePosterCardProps {
   course: Course;
   onQuickView?: (course: Course) => void;
   onEnroll?: (course: Course) => void;
+  variant?: 'default' | 'editorial';
+  index?: number;
 }
 
-export const CoursePosterCard: React.FC<CoursePosterCardProps> = ({ course, onQuickView, onEnroll }) => {
-  const [isHovered, setIsHovered] = useState(false);
+const parsePrice = (raw?: string): number | null => {
+  if (!raw) return null;
+  const digits = raw.replace(/[^0-9]/g, '');
+  if (!digits) return null;
+  const val = Number(digits);
+  return Number.isFinite(val) && val > 0 ? val : null;
+};
+
+export const CoursePosterCard: React.FC<CoursePosterCardProps> = ({
+  course,
+  onQuickView,
+  onEnroll,
+}) => {
   const [imgError, setImgError] = useState(false);
+  const isDark = course.cardTheme === 'dark';
+  const accent = course.accentColor || '#d4af37';
+
+  const currentPrice = parsePrice(course.pricePlaceholder);
+  const originalPrice = parsePrice(course.mrpPlaceholder);
+  const discountPct =
+    currentPrice && originalPrice && originalPrice > currentPrice
+      ? Math.round(((originalPrice - currentPrice) / originalPrice) * 100)
+      : null;
 
   const handleEnrollClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -18,172 +42,224 @@ export const CoursePosterCard: React.FC<CoursePosterCardProps> = ({ course, onQu
       onEnroll(course);
     } else {
       const el = document.getElementById('contact');
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
-      }
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
   const handleQuickViewClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (onQuickView) {
-      onQuickView(course);
-    }
+    if (onQuickView) onQuickView(course);
   };
 
+  const whatsappShareUrl = `https://wa.me/${CONTACT_INFO.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+    `Hello Raj Sir Math Academy, I want details about "${course.title}" (${course.pricePlaceholder}).`
+  )}`;
+
   return (
-    <div
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+    <article
       onClick={() => onQuickView && onQuickView(course)}
-      className="group relative flex-shrink-0 w-[280px] sm:w-[320px] h-[450px] rounded-2xl bg-dark-900 border border-white/10 hover:border-brand-gold/55 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_45px_rgba(212,175,55,0.18)] overflow-hidden cursor-pointer select-none snap-start flex flex-col justify-between"
+      className={`group relative flex-shrink-0 w-[296px] sm:w-[324px] rounded-2xl overflow-hidden cursor-pointer select-none snap-start flex flex-col border transition-all duration-300 hover:-translate-y-1 ${
+        isDark
+          ? 'bg-[#101318] border-white/15 hover:border-brand-gold/55 shadow-[0_18px_40px_-14px_rgba(0,0,0,0.7)]'
+          : 'bg-white border-slate-200/90 hover:border-slate-300 shadow-[0_16px_38px_-14px_rgba(0,0,0,0.45)]'
+      }`}
     >
-      {/* Background Poster Image or Resilient CSS Fallback */}
-      <div className="absolute inset-0 z-0 overflow-hidden bg-gradient-to-br from-dark-850 via-dark-900 to-dark-950">
+      {/* ── Top Colorful Banner Zone ─────────────────────────────────────────── */}
+      <div className="relative h-[168px] w-full overflow-hidden shrink-0 bg-slate-900">
         {course.posterImage && !imgError ? (
           <img
             src={course.posterImage}
             alt={course.title}
             loading="lazy"
+            draggable={false}
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
-            className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out filter brightness-75 contrast-110"
+            style={
+              course.posterFilter
+                ? { filter: `${course.posterFilter} brightness(0.95) contrast(1.08)` }
+                : undefined
+            }
+            className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-[radial-gradient(circle_at_30%_20%,rgba(212,175,55,0.16),transparent_60%)]">
-            <span className="font-serif-royal font-black text-5xl text-brand-gold/25 select-none">∑R</span>
+          <div
+            className="w-full h-full flex items-center justify-center"
+            style={{
+              background: `linear-gradient(135deg, ${accent}cc 0%, #0c1017 100%)`,
+            }}
+          >
+            <BrandLogo size={54} className="opacity-60" />
           </div>
         )}
-        {/* Measured Contrast Scrim */}
-        <div className="absolute inset-0 bg-gradient-to-t from-dark-950 via-dark-950/85 to-dark-950/35" />
-      </div>
 
-      {/* Top Unboxed Kicker */}
-      <div className="relative z-10 px-5 pt-5 flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.14em]">
-        <span className="text-brand-goldLight truncate">
-          {course.category}
-          {course.badge ? (
-            <>
-              <span aria-hidden="true" className="mx-1.5 text-brand-gold/50">·</span>
-              <span className="text-brand-gold">{course.badge}</span>
-            </>
-          ) : null}
-        </span>
-      </div>
+        {/* Directional Readability Scrim (Left-weighted so right side stays vivid & colorful) */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: `linear-gradient(100deg, rgba(6,9,14,0.88) 0%, rgba(6,9,14,0.68) 46%, rgba(6,9,14,0.12) 100%)`,
+          }}
+        />
 
-      {/* Center Content */}
-      <div className="relative z-10 px-5 pt-2 flex-grow flex flex-col justify-end">
-        <div className="flex items-center gap-2 mb-2 text-xs tabular-nums">
-          {course.difficulty && (
-            <>
-              <span className="text-slate-300 font-medium">{course.difficulty}</span>
-              <span aria-hidden="true" className="text-slate-600">·</span>
-            </>
-          )}
-          <div className="flex items-center gap-1 text-brand-gold font-semibold">
-            <Star size={13} className="fill-brand-gold" />
-            <span>{course.rating || 4.9}</span>
-            <span className="text-slate-400 font-normal">({course.reviewsCount || 200}+)</span>
-          </div>
+        {/* Top Bar Inside Banner: Mode Pill + WhatsApp Quick Action */}
+        <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2 z-10">
+          <span
+            className="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-bold tracking-[0.1em] uppercase text-white backdrop-blur-md border border-white/20"
+            style={{ backgroundColor: 'rgba(7,10,16,0.68)' }}
+          >
+            {course.batchMode || (isDark ? 'OFFLINE CENTRE' : 'ONLINE + OFFLINE')}
+          </span>
+
+          <a
+            href={whatsappShareUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            aria-label={`Ask about ${course.title} on WhatsApp`}
+            className="w-8 h-8 rounded-full bg-white/95 hover:bg-white text-[#15803d] flex items-center justify-center shadow-md transition-transform hover:scale-105 shrink-0"
+          >
+            <MessageCircle size={15} className="fill-[#22c55e]/20" />
+          </a>
         </div>
 
-        <h3 className="text-xl sm:text-2xl font-display font-bold text-white leading-snug tracking-tight group-hover:text-brand-gold transition-colors duration-200">
+        {/* Bold Commercial Banner Headline Overlay */}
+        <div className="absolute left-3.5 right-16 bottom-3.5 z-10">
+          <p className="text-[22px] font-extrabold leading-[1.08] tracking-tight text-white uppercase drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
+            {course.bannerTitle || course.title}
+          </p>
+          {course.bannerSubtitle && (
+            <span
+              className="mt-1.5 inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold tracking-wide text-dark-950 shadow-sm"
+              style={{ backgroundColor: isDark ? '#f0dfa8' : '#fef3c7' }}
+            >
+              {course.bannerSubtitle}
+            </span>
+          )}
+        </div>
+
+        {/* Crisp Bottom Accent Seam */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-[3px]"
+          style={{ backgroundColor: accent }}
+        />
+      </div>
+
+      {/* ── Structured Batch Details Body ────────────────────────────────────── */}
+      <div className="p-4 flex-1 flex flex-col">
+        {/* Row 1: Class / Category Label + Medium Tag */}
+        <div className="flex items-center justify-between gap-2 mb-1.5">
+          <span
+            className="text-xs font-bold tracking-wide truncate"
+            style={{ color: isDark ? '#f0dfa8' : '#b45309' }}
+          >
+            {course.gradeTag ? `${course.gradeTag} · ${course.category}` : course.category}
+          </span>
+          <span
+            className={`px-2 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase border shrink-0 ${
+              isDark
+                ? 'border-white/20 text-slate-200 bg-white/5'
+                : 'border-slate-300 text-slate-700 bg-slate-50'
+            }`}
+          >
+            {course.batchMedium || 'BENGALI'}
+          </span>
+        </div>
+
+        {/* Row 2: Course Title */}
+        <h3
+          className={`text-[15px] sm:text-base font-bold leading-snug line-clamp-1 mb-2.5 ${
+            isDark ? 'text-white' : 'text-slate-900'
+          }`}
+        >
           {course.title}
         </h3>
 
-        {course.tagline && (
-          <p className="text-xs text-slate-200 font-medium mt-1 line-clamp-1 opacity-90">
-            {course.tagline}
-          </p>
-        )}
-
-        <p className="text-xs text-slate-300 font-light mt-2 line-clamp-2 leading-relaxed">
-          {course.description}
-        </p>
-
-        <div className="flex items-center gap-4 mt-3 pt-3 border-t border-white/10 text-[11px] text-slate-300 tabular-nums">
-          <div className="flex items-center gap-1.5 truncate">
-            <Clock size={13} className="text-brand-gold shrink-0" />
-            <span className="truncate">{course.duration || course.highlight}</span>
-          </div>
-          {course.enrolledCount && (
-            <div className="flex items-center gap-1.5 shrink-0">
-              <Users size={13} className="text-brand-gold shrink-0" />
-              <span>{course.enrolledCount}+</span>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Slide-Up Overlay on Hover for Syllabus Preview */}
-      <div
-        className={`absolute inset-x-0 bottom-0 z-20 bg-dark-900/95 backdrop-blur-xl border-t border-brand-gold/40 p-5 transition-all duration-300 ease-out flex flex-col justify-between ${
-          isHovered ? 'translate-y-0 opacity-100 shadow-[0_-10px_30px_rgba(0,0,0,0.8)]' : 'translate-y-full opacity-0 pointer-events-none'
-        }`}
-        style={{ height: '66%' }}
-      >
-        <div>
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-brand-gold flex items-center gap-1.5">
-              <Award size={14} /> Instructor
-            </span>
-            <span className="text-xs text-slate-200 font-semibold truncate max-w-[160px]">{course.instructor || 'Raj Sir'}</span>
-          </div>
-
-          <p className="text-xs font-bold text-white mb-2 uppercase tracking-wide">Key Syllabus Coverage</p>
-          <ul className="space-y-1.5 mb-3 text-xs text-slate-300">
-            {(course.syllabusTopics || ['Comprehensive Curriculum', 'Board Pattern Practice', 'Mock Exams & PYQs', 'Doubt Clearing']).map((topic, idx) => (
-              <li key={idx} className="flex items-start gap-1.5">
-                <CheckCircle2 size={13} className="text-brand-gold flex-shrink-0 mt-0.5" />
-                <span className="line-clamp-1">{topic}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
-          <div>
-            <p className="text-[10px] uppercase tracking-widest text-slate-400 font-semibold">Course Fee</p>
-            <p className="text-xl font-display font-bold text-white tabular-nums">{course.pricePlaceholder}</p>
-          </div>
-
+        {/* Row 3: Target & Schedule Info Rows */}
+        <div className={`space-y-1.5 text-xs mb-4 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
           <div className="flex items-center gap-2">
+            <BookOpen
+              size={14}
+              className={`shrink-0 ${isDark ? 'text-brand-gold' : 'text-slate-500'}`}
+            />
+            <span className="truncate">{course.batchTarget || course.tagline || course.highlight}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Calendar
+              size={14}
+              className={`shrink-0 ${isDark ? 'text-brand-gold' : 'text-slate-500'}`}
+            />
+            <span className="truncate">
+              {course.batchSchedule || course.duration || course.highlight}
+            </span>
+          </div>
+        </div>
+
+        {/* Divider + Price & Dual Action Footer */}
+        <div
+          className={`mt-auto pt-3.5 border-t flex items-end justify-between gap-3 ${
+            isDark ? 'border-white/10' : 'border-slate-200'
+          }`}
+        >
+          <div className="min-w-0">
+            <div className="flex items-baseline gap-1.5 flex-wrap">
+              <span
+                className={`text-lg font-extrabold tabular-nums leading-none ${
+                  isDark ? 'text-white' : 'text-slate-900'
+                }`}
+              >
+                {course.pricePlaceholder}
+              </span>
+              {course.mrpPlaceholder && discountPct && (
+                <span
+                  className={`text-xs line-through tabular-nums ${
+                    isDark ? 'text-slate-500' : 'text-slate-400'
+                  }`}
+                >
+                  {course.mrpPlaceholder}
+                </span>
+              )}
+            </div>
+            <div className="mt-1 flex items-center gap-1.5 text-[11px] leading-tight">
+              {discountPct && (
+                <span className={`font-bold ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>
+                  {discountPct}% OFF
+                </span>
+              )}
+              <span className={`truncate ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                (For Full Batch)
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
-              onClick={handleQuickViewClick}
-              className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors border border-white/10 cursor-pointer"
-              title="View Full Syllabus"
-              aria-label={`View syllabus for ${course.title}`}
+              type="button"
+              onClick={handleEnrollClick}
+              className={`h-10 px-4 rounded-lg text-xs font-bold tracking-wide transition-colors whitespace-nowrap cursor-pointer ${
+                isDark
+                  ? 'bg-white hover:bg-brand-goldLight text-slate-950'
+                  : 'bg-[#141923] hover:bg-[#000000] text-white'
+              }`}
             >
-              <Eye size={16} />
+              {isDark ? 'Book A Seat' : 'Enroll Now'}
             </button>
             <button
-              onClick={handleEnrollClick}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-brand-gold via-yellow-500 to-brand-gold hover:opacity-95 text-dark-950 font-bold text-xs uppercase tracking-wider flex items-center gap-1 shadow-lg shadow-brand-gold/25 transition-transform hover:scale-[1.03] cursor-pointer whitespace-nowrap"
+              type="button"
+              onClick={handleQuickViewClick}
+              aria-label={`View syllabus for ${course.title}`}
+              title="View full syllabus"
+              className={`w-10 h-10 rounded-lg border flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+                isDark
+                  ? 'border-white/20 text-slate-200 hover:border-brand-gold hover:text-brand-gold'
+                  : 'border-slate-300 text-slate-700 hover:border-slate-900 hover:bg-slate-50'
+              }`}
             >
-              <span>Enroll</span>
-              <ArrowUpRight size={14} />
+              <ChevronRight size={16} />
             </button>
           </div>
         </div>
       </div>
-
-      {/* Default Bottom Bar */}
-      <div className={`relative z-10 px-5 py-3.5 border-t border-white/10 flex items-center justify-between bg-dark-950/85 backdrop-blur-md ${isHovered ? 'opacity-0' : 'opacity-100'} transition-opacity duration-200`}>
-        <div>
-          <p className="text-[10px] uppercase tracking-wider text-slate-400 font-medium">Course Fee</p>
-          <p className="text-lg font-display font-bold text-brand-goldLight tabular-nums">
-            {course.pricePlaceholder}
-          </p>
-        </div>
-
-        <button
-          onClick={handleEnrollClick}
-          className="px-4 py-2 rounded-xl bg-white/10 hover:bg-brand-gold hover:text-dark-950 text-white border border-brand-gold/30 text-xs font-bold tracking-wide transition-colors duration-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-        >
-          <span>Enroll</span>
-          <ArrowUpRight size={14} />
-        </button>
-      </div>
-    </div>
+    </article>
   );
 };

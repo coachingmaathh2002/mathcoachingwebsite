@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Menu, X } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { SiteUpdates } from './SiteUpdates';
+import { BrandLogo } from './BrandLogo';
 
 export const Header: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -64,15 +65,11 @@ export const Header: React.FC = () => {
             <a
               href="/"
               onClick={(e) => { e.preventDefault(); navigate('/'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-              className="flex items-center gap-3 group whitespace-nowrap shrink-0"
+              className="flex items-center gap-3 group whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/50 rounded-lg"
             >
-              <span className="w-9 h-9 rounded-lg bg-gradient-to-br from-brand-gold via-yellow-500 to-brand-goldDark flex items-center justify-center p-0.5 shadow-[0_0_16px_rgba(212,175,55,0.3)] group-hover:shadow-[0_0_24px_rgba(212,175,55,0.55)] transition-shadow duration-200">
-                <span className="w-full h-full rounded-[6px] bg-dark-950 flex items-center justify-center font-serif-royal font-black text-sm text-transparent bg-clip-text bg-accent-gradient">
-                  ∑R
-                </span>
-              </span>
-              <span className="text-lg md:text-xl font-serif-royal font-bold text-white tracking-wide whitespace-nowrap">
-                Raj Sir <span className="text-transparent bg-clip-text bg-accent-gradient">Academy</span>
+              <BrandLogo size={36} className="shrink-0 transition-transform duration-200 group-hover:scale-[1.03]" />
+              <span className="text-base md:text-lg font-serif-royal font-semibold text-white tracking-wide whitespace-nowrap">
+                Raj Sir <span className="gold-text-sheen">Math Academy</span>
               </span>
             </a>
 
@@ -105,7 +102,7 @@ export const Header: React.FC = () => {
               <a
                 href="/#contact"
                 onClick={(e) => handleNavClick(e, { path: '/', hash: '#contact' })}
-                className="hidden lg:inline-flex items-center justify-center px-4 py-2 rounded-lg bg-gradient-to-r from-brand-gold via-yellow-400 to-brand-gold text-dark-950 text-xs font-extrabold tracking-wider uppercase transition-transform duration-200 hover:scale-[1.03] shadow-[0_0_18px_rgba(212,175,55,0.3)] whitespace-nowrap shrink-0"
+                className="hidden lg:inline-flex items-center justify-center px-4 py-2 rounded-lg bg-accent-gradient text-dark-950 text-xs font-bold tracking-wider uppercase transition-opacity duration-200 hover:opacity-90 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/60"
               >
                 Enquire Now
               </a>
@@ -165,7 +162,7 @@ export const Header: React.FC = () => {
           <a
             href="/#contact"
             onClick={(e) => handleNavClick(e, { path: '/', hash: '#contact' })}
-            className="w-full min-h-[44px] flex items-center justify-center px-5 py-3 rounded-xl bg-gradient-to-r from-brand-gold via-yellow-400 to-brand-gold text-dark-950 text-xs font-extrabold tracking-wider uppercase shadow-lg"
+            className="w-full min-h-[44px] flex items-center justify-center px-5 py-3 rounded-xl bg-accent-gradient text-dark-950 text-xs font-bold tracking-wider uppercase hover:opacity-90 transition-opacity"
           >
             Enquire Now
           </a>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { StudentMarksheetModal } from './StudentMarksheetModal';
+import { ReadingThemeToggle, useReadingTheme } from './ReadingThemeToggle';
 import { 
   Folder, 
   FileText, 
@@ -214,6 +215,25 @@ export const WBJEEAssignments: React.FC = () => {
   const [modalSearch, setModalSearch] = useState('');
   const [showMarksheetModal, setShowMarksheetModal] = useState(false);
 
+  // Reading theme (Dark / Exam Paper) & Local Mock Progress
+  const [readingTheme, toggleReadingTheme] = useReadingTheme();
+  type MockProgressEntry = {
+    bestScore: number;
+    maxScore: number;
+    bestPercentage: number;
+    attempts: number;
+    lastAttempted: string;
+  };
+  const PROGRESS_KEY = 'rajSirWbjeeProgress';
+  const [mockProgress, setMockProgress] = useState<Record<string, MockProgressEntry>>(() => {
+    try {
+      const saved = localStorage.getItem(PROGRESS_KEY);
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+
   useEffect(() => {
     let timer: ReturnType<typeof setInterval>;
     if (isAssignmentStarted && isChallengeMode && timeRemaining !== null && timeRemaining > 0 && !showResults) {
@@ -265,6 +285,27 @@ export const WBJEEAssignments: React.FC = () => {
   const handleFinishAssignment = () => {
     setShowResults(true);
     const results = calculateScore();
+    if (selectedMock) {
+      setMockProgress((prev) => {
+        const existing = prev[selectedMock.id];
+        const nextEntry: MockProgressEntry = {
+          bestScore: existing ? Math.max(existing.bestScore, results.score) : results.score,
+          maxScore: results.maxScore,
+          bestPercentage: existing
+            ? Math.max(existing.bestPercentage, Math.round(results.percentage))
+            : Math.round(results.percentage),
+          attempts: (existing?.attempts || 0) + 1,
+          lastAttempted: new Date().toISOString(),
+        };
+        const updated = { ...prev, [selectedMock.id]: nextEntry };
+        try {
+          localStorage.setItem(PROGRESS_KEY, JSON.stringify(updated));
+        } catch {
+          // Ignore storage quota errors
+        }
+        return updated;
+      });
+    }
     if (results.percentage >= 80) {
       const duration = 3000;
       const end = Date.now() + duration;
@@ -328,14 +369,21 @@ export const WBJEEAssignments: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-dark-950 text-slate-100 font-body pt-32 pb-20 relative overflow-hidden">
+    <div
+      data-reading-theme={readingTheme}
+      className="min-h-screen bg-dark-950 text-slate-100 font-body pt-32 pb-20 relative overflow-hidden transition-colors duration-200"
+    >
       {/* Background Gold Ambient Glows */}
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-gold/40 to-transparent"></div>
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-brand-gold/5 rounded-full blur-[150px] pointer-events-none"></div>
       <div className="absolute bottom-1/3 right-0 w-[500px] h-[500px] bg-yellow-600/5 rounded-full blur-[140px] pointer-events-none"></div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        
+        {/* Top Utility Toggle */}
+        <div className="flex justify-end mb-4">
+          <ReadingThemeToggle theme={readingTheme} onToggle={toggleReadingTheme} />
+        </div>
+
         {/* ========================================================= */}
         {/* MAIN SECTION HEADER                                        */}
         {/* ========================================================= */}
@@ -712,17 +760,21 @@ export const WBJEEAssignments: React.FC = () => {
               </div>
 
               {/* Chapter Mocks Grid */}
-              <div className="mb-4 flex items-center justify-between">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-lg font-display font-bold text-white flex items-center gap-2">
                   <Layers size={18} className="text-brand-gold" />
                   <span>All Chapter Mocks Catalog</span>
                 </h3>
-                <span className="text-xs text-slate-400">Showing 20 Mock Papers</span>
+                <span className="text-xs text-slate-400 tabular-nums">
+                  {selectedChapter.mocks.filter((m) => mockProgress[m.id]).length} /{' '}
+                  {selectedChapter.mocks.filter((m) => m.mcqs.length > 0).length} Ready Mocks Completed
+                </span>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
                 {selectedChapter.mocks.map((mock) => {
                   const hasQuestions = mock.mcqs.length > 0;
+                  const prog = mockProgress[mock.id];
                   return (
                     <button
                       key={mock.id}
@@ -734,31 +786,41 @@ export const WBJEEAssignments: React.FC = () => {
                       }}
                       disabled={!hasQuestions}
                       className={`group relative flex flex-col items-center justify-center p-6 bg-dark-900 rounded-3xl border ${
-                        hasQuestions 
-                          ? 'border-white/10 hover:border-brand-gold/60 hover:shadow-[0_10px_25px_rgba(212,175,55,0.15)] hover:-translate-y-1 cursor-pointer' 
+                        hasQuestions
+                          ? prog
+                            ? 'border-emerald-500/45 hover:border-emerald-400 hover:-translate-y-1 cursor-pointer'
+                            : 'border-white/10 hover:border-brand-gold/60 hover:shadow-[0_10px_25px_rgba(212,175,55,0.15)] hover:-translate-y-1 cursor-pointer'
                           : 'border-white/5 opacity-50 cursor-not-allowed'
                       } transition-all duration-300 text-center overflow-hidden`}
                     >
                       <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-3 ${
-                        hasQuestions 
-                          ? 'bg-brand-gold/10 text-brand-gold group-hover:bg-brand-gold group-hover:text-dark-950' 
+                        hasQuestions
+                          ? prog
+                            ? 'bg-emerald-500/15 text-emerald-400'
+                            : 'bg-brand-gold/10 text-brand-gold group-hover:bg-brand-gold group-hover:text-dark-950'
                           : 'bg-white/5 text-slate-600'
                       } transition-all duration-300 shadow-sm`}>
-                        <FileText size={22} />
+                        {prog ? <CheckCircle2 size={22} /> : <FileText size={22} />}
                       </div>
 
                       <span className="font-display font-bold text-sm text-white group-hover:text-brand-gold transition-colors">
                         {mock.title}
                       </span>
 
-                      <span className="text-[11px] text-slate-400 mt-1">
+                      <span className="text-[11px] text-slate-400 mt-1 tabular-nums">
                         {hasQuestions ? `${mock.mcqs.length} MCQs` : 'Coming Soon'}
                       </span>
 
                       {hasQuestions && (
-                        <span className="mt-3 text-[10px] font-bold text-brand-gold bg-brand-gold/10 px-2.5 py-0.5 rounded-full border border-brand-gold/20">
-                          Ready
-                        </span>
+                        prog ? (
+                          <span className="mt-3 text-[10px] font-bold text-emerald-500 tabular-nums">
+                            Best: {prog.bestScore}/{prog.maxScore} ({prog.bestPercentage}%)
+                          </span>
+                        ) : (
+                          <span className="mt-3 text-[10px] font-bold text-brand-gold bg-brand-gold/10 px-2.5 py-0.5 rounded-full border border-brand-gold/20">
+                            Ready
+                          </span>
+                        )
                       )}
                     </button>
                   );
@@ -1141,6 +1203,7 @@ export const WBJEEAssignments: React.FC = () => {
                   .filter(m => m.title.toLowerCase().includes(modalSearch.toLowerCase()))
                   .map((mock) => {
                     const hasQuestions = mock.mcqs.length > 0;
+                    const prog = mockProgress[mock.id];
                     return (
                       <button
                         key={`modal-${mock.id}`}
@@ -1153,23 +1216,33 @@ export const WBJEEAssignments: React.FC = () => {
                         }}
                         disabled={!hasQuestions}
                         className={`group p-4 rounded-2xl border text-center transition-all ${
-                          hasQuestions 
-                            ? 'bg-dark-950 border-white/10 hover:border-brand-gold hover:shadow-[0_0_20px_rgba(212,175,55,0.2)] cursor-pointer' 
+                          hasQuestions
+                            ? prog
+                              ? 'bg-dark-950 border-emerald-500/45 hover:border-emerald-400 cursor-pointer'
+                              : 'bg-dark-950 border-white/10 hover:border-brand-gold hover:shadow-[0_0_20px_rgba(212,175,55,0.2)] cursor-pointer'
                             : 'bg-dark-950/40 border-white/5 opacity-50 cursor-not-allowed'
                         }`}
                       >
                         <div className={`w-10 h-10 rounded-xl mx-auto mb-2 flex items-center justify-center ${
-                          hasQuestions ? 'bg-brand-gold/10 text-brand-gold group-hover:bg-brand-gold group-hover:text-dark-950' : 'bg-white/5 text-slate-600'
+                          hasQuestions
+                            ? prog
+                              ? 'bg-emerald-500/15 text-emerald-400'
+                              : 'bg-brand-gold/10 text-brand-gold group-hover:bg-brand-gold group-hover:text-dark-950'
+                            : 'bg-white/5 text-slate-600'
                         } transition-colors`}>
-                          <FileText size={18} />
+                          {prog ? <CheckCircle2 size={18} /> : <FileText size={18} />}
                         </div>
 
                         <span className="font-bold text-xs text-white block group-hover:text-brand-gold transition-colors">
                           {mock.title}
                         </span>
 
-                        <span className="text-[10px] text-slate-400 block mt-1">
-                          {hasQuestions ? `${mock.mcqs.length} Questions` : 'Coming Soon'}
+                        <span className="text-[10px] text-slate-400 block mt-1 tabular-nums">
+                          {hasQuestions
+                            ? prog
+                              ? `Best: ${prog.bestScore}/${prog.maxScore}`
+                              : `${mock.mcqs.length} Questions`
+                            : 'Coming Soon'}
                         </span>
                       </button>
                     );

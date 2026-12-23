@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Course } from '../types';
-import { X, Star, Clock, Users, Award, CheckCircle2, ShieldCheck, ArrowRight, BookOpen, Folder } from 'lucide-react';
+import { X, Star, Clock, Users, Award, CheckCircle2, ShieldCheck, ArrowRight, BookOpen, Folder, Printer } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 
 interface CourseModalProps {
   course: Course | null;
@@ -46,7 +47,7 @@ export const CourseModal: React.FC<CourseModalProps> = ({ course, onClose, onEnr
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-[radial-gradient(circle_at_30%_20%,rgba(212,175,55,0.16),transparent_60%)]">
-              <span className="font-serif-royal font-black text-5xl text-brand-gold/30 select-none">∑R</span>
+              <BrandLogo size={64} className="opacity-85" />
             </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-dark-900 via-dark-900/60 to-transparent" />
@@ -186,22 +187,33 @@ export const CourseModal: React.FC<CourseModalProps> = ({ course, onClose, onEnr
         </div>
 
         {/* Footer CTA */}
-        <div className="p-6 bg-dark-950 border-t border-white/10 flex items-center justify-between gap-4 flex-shrink-0">
+        <div className="p-5 sm:p-6 bg-dark-950 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 flex-shrink-0">
           <div>
-            <span className="text-[10px] uppercase tracking-widest text-slate-400 font-semibold block">Total Investment</span>
-            <span className="text-2xl font-display font-bold text-white">{course.pricePlaceholder}</span>
+            <span className="text-[10px] uppercase tracking-widest text-slate-400 font-semibold block">Full Batch Fee</span>
+            <span className="text-2xl font-display font-bold text-white tabular-nums">{course.pricePlaceholder}</span>
           </div>
 
-          <button
-            onClick={() => {
-              onClose();
-              onEnroll(course);
-            }}
-            className="px-6 py-3 rounded-xl bg-gradient-to-r from-brand-gold via-yellow-500 to-brand-gold text-dark-950 font-bold text-sm tracking-wide flex items-center gap-2 shadow-lg shadow-brand-gold/30 hover:scale-105 transition-all"
-          >
-            <span>Enroll in Course</span>
-            <ArrowRight size={16} />
-          </button>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-dark-900 border border-white/15 hover:border-brand-gold/45 text-slate-200 hover:text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap print:hidden"
+            >
+              <Printer size={14} />
+              <span>Print</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onEnroll(course);
+              }}
+              className="px-6 py-3 rounded-xl bg-accent-gradient text-dark-950 font-bold text-sm tracking-wide flex items-center gap-2 hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap"
+            >
+              <span>Enroll in Course</span>
+              <ArrowRight size={16} />
+            </button>
+          </div>
         </div>
       </div>
     </div>

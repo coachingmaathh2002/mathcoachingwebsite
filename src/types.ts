@@ -24,4 +24,16 @@ export interface Course {
   syllabusUnits?: SyllabusUnit[];
   featured?: boolean;
   posterImage?: string;
+  accentColor?: string;
+  posterFilter?: string;
+  batchMedium?: string;
+  batchTarget?: string;
+  batchSchedule?: string;
+  batchMode?: string;
+  mrpPlaceholder?: string;
+  cardTheme?: 'light' | 'dark';
+  bannerTitle?: string;
+  bannerSubtitle?: string;
+  courseGroup?: 'flagship' | 'semester' | 'cbse' | 'icse' | 'fyug';
+  gradeTag?: 'Class 8' | 'Class 9' | 'Class 10' | 'Class 11' | 'Class 12' | 'WBJEE' | 'CBSE' | 'ICSE' | 'FYUG Honours';
 }

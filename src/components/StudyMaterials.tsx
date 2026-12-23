@@ -29,10 +29,12 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import 'katex/dist/katex.min.css';
 import { CONTACT_INFO } from '../constants';
 import { MathPlot } from './MathPlot';
 import { useNavigate } from 'react-router-dom';
 import { exportStudyMaterialPDF } from '../utils/studyMaterialPdfExport';
+import { ReadingTheme, ReadingThemeToggle, useReadingTheme } from './ReadingThemeToggle';
 
 // ── Types ───────────────────────────────────────────────────────────────────────
 
@@ -827,9 +829,16 @@ const MaterialCard: React.FC<MaterialCardProps> = ({ material, onSelect }) => (
 interface MaterialReaderProps {
   material: Material;
   onClose: () => void;
+  readingTheme: ReadingTheme;
+  onToggleTheme: () => void;
 }
 
-const MaterialReader: React.FC<MaterialReaderProps> = ({ material, onClose }) => {
+const MaterialReader: React.FC<MaterialReaderProps> = ({
+  material,
+  onClose,
+  readingTheme,
+  onToggleTheme,
+}) => {
   const contentRef = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
 
@@ -879,7 +888,10 @@ const MaterialReader: React.FC<MaterialReaderProps> = ({ material, onClose }) =>
   );
 
   return (
-    <div className="min-h-screen bg-dark-950 pt-32 pb-24 px-4 sm:px-6 lg:px-8 print:min-h-0 print:bg-white print:pt-4 print:pb-4 print:px-0">
+    <div
+      data-reading-theme={readingTheme}
+      className="min-h-screen bg-dark-950 pt-32 pb-24 px-4 sm:px-6 lg:px-8 print:min-h-0 print:bg-white print:pt-4 print:pb-4 print:px-0 transition-colors duration-200"
+    >
       <ReadingProgressBar />
       <ScrollToTopButton />
 
@@ -903,6 +915,7 @@ const MaterialReader: React.FC<MaterialReaderProps> = ({ material, onClose }) =>
             </button>
 
             <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+              <ReadingThemeToggle theme={readingTheme} onToggle={onToggleTheme} />
               {/* Primary PDF Download Button */}
               <button
                 onClick={() => handleDownloadPDF(material)}
@@ -1226,6 +1239,7 @@ const FolderAccordion = ({
 
 export const StudyMaterials: React.FC = () => {
   const navigate = useNavigate();
+  const [readingTheme, toggleReadingTheme] = useReadingTheme();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [activeFilter, setActiveFilter] = useState<FilterType>('all');
@@ -1309,6 +1323,8 @@ export const StudyMaterials: React.FC = () => {
       <MaterialReader
         material={selectedMaterial}
         onClose={handleCloseMaterial}
+        readingTheme={readingTheme}
+        onToggleTheme={toggleReadingTheme}
       />
     );
   }
@@ -1319,7 +1335,10 @@ export const StudyMaterials: React.FC = () => {
   const filteredCount = filteredMaterials.length;
 
   return (
-    <div className="min-h-screen bg-dark-950 pt-32 pb-24 px-4 sm:px-6 lg:px-8">
+    <div
+      data-reading-theme={readingTheme}
+      className="min-h-screen bg-dark-950 pt-32 pb-24 px-4 sm:px-6 lg:px-8 transition-colors duration-200"
+    >
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <motion.div
@@ -1327,16 +1346,19 @@ export const StudyMaterials: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           className="mb-10"
         >
-          <button
-            onClick={() => navigate('/')}
-            className="flex items-center gap-2 text-slate-400 hover:text-brand-gold transition-colors mb-6 group cursor-pointer text-sm font-medium"
-          >
-            <ArrowLeft
-              size={18}
-              className="group-hover:-translate-x-1 transition-transform text-brand-gold"
-            />
-            <span>Back to Home</span>
-          </button>
+          <div className="flex items-center justify-between gap-4 mb-6">
+            <button
+              onClick={() => navigate('/')}
+              className="flex items-center gap-2 text-slate-400 hover:text-brand-gold transition-colors group cursor-pointer text-sm font-medium"
+            >
+              <ArrowLeft
+                size={18}
+                className="group-hover:-translate-x-1 transition-transform text-brand-gold"
+              />
+              <span>Back to Home</span>
+            </button>
+            <ReadingThemeToggle theme={readingTheme} onToggle={toggleReadingTheme} />
+          </div>
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
             <div>

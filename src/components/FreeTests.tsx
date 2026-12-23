@@ -18,6 +18,7 @@ import {
   getQuestionCategory
 } from '../utils/wbjeeExamEngine';
 import { generateMarksheetPDF } from '../utils/generateMarksheetPDF';
+import { ReadingThemeToggle, useReadingTheme } from './ReadingThemeToggle';
 
 type ViewState = 'list' | 'auth' | 'test' | 'result';
 
@@ -37,6 +38,7 @@ interface TestAttempt {
 
 export const FreeTests: React.FC = () => {
   const navigate = useNavigate();
+  const [readingTheme, toggleReadingTheme] = useReadingTheme();
   const [view, setView] = useState<ViewState | 'review'>('list');
   const [activeTab, setActiveTab] = useState<'tests' | 'paid' | 'history'>('tests');
   const [selectedExam, setSelectedExam] = useState<string | null>(null);
@@ -260,14 +262,18 @@ export const FreeTests: React.FC = () => {
     window.scrollTo(0, 0);
   };
 
-  const handleDirectDownloadPDF = () => {
+  const handleDirectDownloadPDF = async () => {
     if (!selectedTest || !evaluationResult) return;
-    generateMarksheetPDF({
-      candidateName: user.name || 'Student Candidate',
-      testTitle: selectedTest.title,
-      topicTitle: selectedTest.topic || 'Mathematics',
-      evaluation: evaluationResult
-    });
+    try {
+      await generateMarksheetPDF({
+        candidateName: user.name || 'Student Candidate',
+        testTitle: selectedTest.title,
+        topicTitle: selectedTest.topic || 'Mathematics',
+        evaluation: evaluationResult
+      });
+    } catch (err) {
+      console.error('Marksheet PDF download failed:', err);
+    }
   };
 
   const handleReview = () => {
@@ -335,20 +341,26 @@ export const FreeTests: React.FC = () => {
   }));
 
   return (
-    <div className="min-h-screen bg-dark-950 pt-36 pb-12 px-4 sm:px-6 lg:px-8 font-body text-slate-100">
+    <div
+      data-reading-theme={readingTheme}
+      className="min-h-screen bg-dark-950 pt-36 pb-12 px-4 sm:px-6 lg:px-8 font-body text-slate-100 transition-colors duration-200"
+    >
       
       {/* Header for Test Section */}
-      <div className="max-w-7xl mx-auto mb-8 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto mb-8 flex items-center justify-between gap-4">
         <button 
           onClick={handleBackClick}
-          className="flex items-center gap-2 text-slate-400 hover:text-brand-light transition-colors"
+          className="flex items-center gap-2 text-slate-400 hover:text-brand-light transition-colors cursor-pointer"
         >
           <ArrowLeft size={20} />
           <span>{view === 'list' ? 'Back to Home' : 'Back to Tests'}</span>
         </button>
-        <h1 className="text-2xl font-display font-bold text-white hidden sm:block">
-          Mock Tests
-        </h1>
+        <div className="flex items-center gap-3">
+          <h1 className="text-2xl font-display font-bold text-white hidden sm:block">
+            Mock Tests
+          </h1>
+          <ReadingThemeToggle theme={readingTheme} onToggle={toggleReadingTheme} />
+        </div>
       </div>
 
       <AnimatePresence mode="wait">
@@ -1634,7 +1646,7 @@ export const FreeTests: React.FC = () => {
           isChallengeMode: true
         } : {
           studentName: user.name || 'Pritam Sengupta (Sample)',
-          testTitle: selectedTest ? selectedTest.title : 'Raj Sir Academy Speed Test: Higher Calculus & Trigonometry',
+          testTitle: selectedTest ? selectedTest.title : 'Raj Sir Math Academy Speed Test: Higher Calculus & Trigonometry',
           topicTitle: selectedTest ? (selectedTest.topic || 'Mathematics') : 'Higher Mathematics',
           score: score || 18,
           maxScore: selectedTest ? selectedTest.questions.length : 20,
